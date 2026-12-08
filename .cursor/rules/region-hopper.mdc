@@ -1,0 +1,46 @@
+---
+description: How to drive region-hopper. Same method and hard rules as AGENTS.md.
+alwaysApply: true
+---
+
+# region-hopper
+
+Drive this repo the way `AGENTS.md` describes. The rules below are the same rules.
+
+## Run
+
+```bash
+region-hopper "<trip url>" --date YYYY-MM-DD
+region-hopper "<trip url>" --from YYYY-MM-DD --to YYYY-MM-DD
+region-hopper "<trip url>" --json --out out
+```
+
+No date means the next 4 upcoming departures (`--limit` to change it). Read `comparison.json` or stdout when `--json` is set. Progress is on stderr. Files in `--out`: `comparison.md`, `comparison.csv`, `comparison.json`, `raw.json`.
+
+Intrepid is the only adapter. Product id is the trailing number of the path. Locales come from that page's hreflang links.
+
+## Method
+
+1. Fetch the public trip page and read product code, product id, season ids, currency, deposit, and inclusions from the Nuxt payload.
+2. Fetch each hreflang region on `www.intrepidtravel.com`. A failed page or a different product id is an unavailable row. Do not guess a currency.
+3. Fetch `GET /api/product/available-years-months-and-departures` with `product_code`, `product_id`, lowercase `currency_code` (`aud`, `cad`, `chf`, `eur`, `gbp`, `nzd`, `usd`, `zar`), `locale_code`, `start_date`, optional `end_date`, `order_by=from_date_asc`, `filter_deals=false`, paging, and season ids when published. Uppercase `currency_code` is a 400.
+4. Prices follow `currency_code`, not `locale_code`. Every run repeats one check: the USD list requested again with another locale. If it matches, collapse regions that share a currency and name the others. `en` shares USD with `us`. `eu`, `ie`, `be`, `nl`, `de`, and `mt` share EUR when that check matches. If the check fails, fetch each locale alone.
+5. Line up the same departure start date. Payable price is `discountedPrice` when it is a positive number below `price`, otherwise `price`. `isHighlightPrice` is a promo even without a second number.
+6. Convert with open.er-api.com (USD base, foreign per 1 USD): USD = amount / rate, half up to the cent. Cross-check Frankfurter at `https://api.frankfurter.dev/v1/latest?from=USD`. Record source and timestamp. Flag a rate gap of 1% or more. Printed USD always uses open.er-api.com.
+7. Gap versus the US is payable USD minus the US payable USD, and that difference as a percent of the US price (0.1%).
+8. Flag a promo, deposit, inclusion list, or end date that is not the same in every region.
+
+## Hard rules
+
+- Never invent or estimate a price, sale, deposit, or FX rate. Missing data stays null, with the reason.
+- Do not copy one region's price into a failed region.
+- No VPN, no proxy from the environment (`trust_env=False`), no forged geolocation, no spoofed browser, no login, no checkout, no captcha bypass. Region choice is the site's own locale.
+- Only call `www.intrepidtravel.com`, `open.er-api.com`, `api.frankfurter.dev`, and `api.frankfurter.app`.
+- Keep the default pause between requests. Do not parallelize past it.
+- Keep unavailable rows in the table.
+- Do not say a cheaper region is bookable. Point at the README caveats. This is not legal advice.
+- A new operator is a `SiteAdapter` under `src/region_hopper/adapters/`, registered in `adapters/__init__.py`, with the same rules.
+
+## Checks
+
+`pytest` is offline against `tests/fixtures/intrepid/` (trip 174262 / KFSS, captured 2026-12-08). Live smoke is `REGION_HOPPER_LIVE=1`. Report the figures the command printed. The 2026-12-08 reference (US $9,030, Australia A$10,560, about $6,953 and -23%) is a check, not a number to write back when the live price has moved.
