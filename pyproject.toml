@@ -1,0 +1,28 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "region-hopper"
+version = "0.1.0"
+description = "Compare a tour's price across a operator's regional sites and convert them to USD."
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "Ahmed" }]
+dependencies = ["httpx>=0.27"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.scripts]
+region-hopper = "region_hopper.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["region_hopper"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = [
+    "live: requests the operator site and FX providers; skipped unless REGION_HOPPER_LIVE=1",
+]
