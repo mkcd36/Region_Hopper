@@ -5,12 +5,17 @@ build-backend = "hatchling.build"
 [project]
 name = "region-hopper"
 version = "0.1.0"
-description = "Compare a tour's price across a operator's regional sites and convert them to USD."
+description = "Compare a tour's or cruise's published price across the operator's regional websites and convert to USD."
+keywords = ["travel", "price-comparison", "tour-prices", "cruise", "currency-conversion", "regional-pricing", "cli"]
 readme = "README.md"
 requires-python = ">=3.11"
 license = { text = "MIT" }
 authors = [{ name = "Ahmed" }]
 dependencies = ["httpx>=0.27", "openpyxl>=3.1"]
+
+[project.urls]
+Homepage = "https://github.com/mkcd36/Region_Hopper"
+Issues = "https://github.com/mkcd36/Region_Hopper/issues"
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
