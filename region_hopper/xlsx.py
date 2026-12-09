@@ -61,7 +61,8 @@ def site_rows(rows: list[ReportRow], names: dict[str, str] | None = None) -> lis
     for row in rows:
         primary = row.locales[0] if row.locales else ""
         for locale in row.locales or [primary]:
-            url = row.url if locale == primary else row.url.replace(f"/{primary}/", f"/{locale}/", 1)
+            # Each site's own URL from its quote; operators differ in domain and path shape.
+            url = row.url if locale == primary else row.site_urls.get(locale, row.url)
             region = row.region if locale == primary else (names or {}).get(locale, locale.upper())
             expanded.append(SiteRow(row=row, locale=locale, region=region, url=url))
     priced = [item for item in expanded if item.row.status == "ok" and item.row.usd is not None]
