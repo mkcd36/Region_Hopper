@@ -2,7 +2,11 @@ from decimal import Decimal
 
 from openpyxl import load_workbook
 
-from region_hopper.report import render_summary
+from datetime import datetime
+from pathlib import Path
+
+from region_hopper.cli import xlsx_name
+from region_hopper.report import open_command, render_summary
 from region_hopper.xlsx import CHEAPEST_FILL, COL, COLUMNS, site_rows, write_xlsx
 from tests.test_compare_and_report import fixture_comparison
 
@@ -68,9 +72,32 @@ def test_unpriced_sites_sort_last(fixtures):
 
 def test_summary_is_short_and_points_to_the_spreadsheet(fixtures):
     comparison = fixture_comparison(fixtures)
-    text = render_summary(comparison, "region-hopper-out")
+    xlsx = Path("region-hopper-out/report-KFSS-2026-12-08_193215.xlsx")
+    text = render_summary(comparison, "region-hopper-out", xlsx)
     assert "Cheapest for 2027-05-17: Australia at 6,953.47 USD" in text
     assert "https://" not in text
     assert "saves 2,076.53 (23.00%)" in text
     assert "US price" in text
-    assert "region-hopper-out/report.xlsx" in text
+    assert "Spreadsheet: region-hopper-out/report-KFSS-2026-12-08_193215.xlsx" in text
+    assert text.rstrip().splitlines()[-1].strip() == open_command(xlsx)
+
+
+def test_summary_without_a_workbook_gives_no_open_command(fixtures):
+    text = render_summary(fixture_comparison(fixtures), "region-hopper-out", None)
+    assert "Spreadsheet: not written" in text
+    assert "Open the spreadsheet" not in text
+
+
+def test_workbook_name_is_timestamped_per_run():
+    first = xlsx_name("EEPJ", datetime(2026, 12, 8, 19, 32, 15))
+    second = xlsx_name("EEPJ", datetime(2026, 12, 8, 19, 32, 16))
+    assert first == "report-EEPJ-2026-12-08_193215.xlsx"
+    assert first != second
+    assert xlsx_name("a/b c", datetime(2026, 12, 8, 19, 32, 15)) == "report-abc-2026-12-08_193215.xlsx"
+
+
+def test_open_command_per_platform(tmp_path):
+    path = tmp_path / "My Projects" / "report.xlsx"
+    assert open_command(path, "darwin") == f"open '{path.resolve()}'"
+    assert open_command(path, "linux") == f"xdg-open '{path.resolve()}'"
+    assert open_command(path, "win32") == f'start "" "{path.resolve()}"'
