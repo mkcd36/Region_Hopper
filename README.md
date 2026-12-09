@@ -6,6 +6,71 @@ You do four things: open Intrepid, copy the trip link, run `region-hopper` and p
 
 The example trip below is Central Asia: Five Stans Express. The prices in the sample are from 8 December 2026. A run today can show different numbers. The steps stay the same.
 
+## Quick start: clone and run
+
+Run these commands in order. They work for a person or for an AI agent that runs shell commands. Nothing needs an account, a key, or a VPN. You need Python 3.11 or newer and `git`.
+
+### macOS or Linux
+
+```bash
+git clone https://github.com/mkcd36/Region_Hopper.git
+cd Region_Hopper
+python3 -m venv .venv
+.venv/bin/python -m pip install -e ".[dev]"
+.venv/bin/python -m pytest -q
+.venv/bin/region-hopper "https://www.intrepidtravel.com/us/uzbekistan/central-asia-five-stans-express-174262" --limit 1
+```
+
+### Windows PowerShell
+
+```powershell
+git clone https://github.com/mkcd36/Region_Hopper.git
+cd Region_Hopper
+py -3 -m venv .venv
+.venv\Scripts\python -m pip install -e ".[dev]"
+.venv\Scripts\python -m pytest -q
+.venv\Scripts\region-hopper "https://www.intrepidtravel.com/us/uzbekistan/central-asia-five-stans-express-174262" --limit 1
+```
+
+What each step does:
+
+1. `git clone` and `cd` download the project and move into it.
+2. `venv` makes a private Python folder, `.venv`, inside the project. Use it. A plain `pip install` outside it fails on Homebrew Python and many Linux systems with `externally-managed-environment`.
+3. `pip install -e ".[dev]"` installs Region Hopper, its two libraries (`httpx`, `openpyxl`), and `pytest`.
+4. `pytest -q` checks the install offline. The last line should say `passed` with no failures. One live test is skipped on purpose.
+5. The last command compares the next departure of the example trip on every regional site. It usually takes 15 to 60 seconds.
+
+What a good run prints: the trip name, the exchange-rate source, a `Departure <start> to <end>` line, a `Cheapest for <date>:` line, a short table with Region, Local price, USD, and Saving vs US, and then two lines like these:
+
+```text
+Open the spreadsheet:
+  open '/path/to/Region_Hopper/region-hopper-out/report-KFSS-2026-12-08_193236.xlsx'
+```
+
+Paste that last line into the terminal to open the spreadsheet. The path is quoted only when it contains spaces. Windows prints a `start "" "..."` line instead, and Linux prints `xdg-open`. The time in the file name is your computer's local time; the exchange-rate line shows the rate provider's time, usually in UTC.
+
+Departures change over time, so the dates in this README may no longer exist. Take a date from the `Departure` line of your own run, or use `--limit` to let the tool pick. To compare your own trip, replace the URL with any Intrepid trip link (see steps 1 and 2 below). Choose dates with one of these:
+
+| You want | Add |
+| --- | --- |
+| One departure | `--date 2027-05-17` |
+| Every departure in a range | `--from 2027-05-01 --to 2027-05-31` |
+| The next N departures | `--limit 3` |
+| JSON on stdout for a program | `--json` |
+
+To pick from a menu instead, run `.venv/bin/region-hopper` (Windows: `.venv\Scripts\region-hopper`) with no arguments. It asks for the link and the date.
+
+### Notes for AI agents
+
+- Use the one-shot form above, with a URL and `--date`, `--from`/`--to`, or `--limit`. To find valid dates, run once with `--limit 5 --json` and read `departure_start` from the rows. Running with no arguments starts the menu, which waits for typed input.
+- Call `.venv/bin/region-hopper` or `.venv/bin/python -m region_hopper` by path. You do not need to activate the virtual environment.
+- For data, add `--json` and read stdout, or read `region-hopper-out/result.json`. Each item in `rows` has, among others, `region`, `locales`, `departure_start`, `departure_end`, `local_price`, `sale_price`, `currency`, `usd`, `gap_usd` (negative means cheaper than the US), `gap_pct`, `single_supplement_usd`, `deposit`, `deposit_usd`, `url`, `status`, `reason`, and `notes`. Rows are sorted by `usd`, lowest first, within each departure.
+- For a person, give them the `open ...` line the run printed. Each run writes a new spreadsheet, so earlier ones are kept.
+- Report only the prices the tool returns. A blank price means the site did not publish one. The rules are in [AGENTS.md](AGENTS.md).
+- Exit code 0 means success. 2 means bad arguments or a link that is not an Intrepid trip. 1 means a fetch or exchange-rate failure, with the reason on stderr.
+
+The four steps below explain the same flow in more detail.
+
 ## 1. Open Intrepid
 
 Go to [https://www.intrepidtravel.com](https://www.intrepidtravel.com).
@@ -71,15 +136,16 @@ macOS or Linux:
 python3 --version
 ```
 
-Download the project and install it from the folder that contains `pyproject.toml`.
+Download the project and install it into a virtual environment (`.venv`) inside the project folder.
 
 Windows PowerShell:
 
 ```powershell
 git clone https://github.com/mkcd36/Region_Hopper.git
 cd Region_Hopper
-py -3 -m pip install -e .
-py -3 -m region_hopper
+py -3 -m venv .venv
+.venv\Scripts\python -m pip install -e .
+.venv\Scripts\region-hopper
 ```
 
 macOS or Linux:
@@ -87,13 +153,14 @@ macOS or Linux:
 ```bash
 git clone https://github.com/mkcd36/Region_Hopper.git
 cd Region_Hopper
-python3 -m pip install -e .
-python3 -m region_hopper
+python3 -m venv .venv
+.venv/bin/python -m pip install -e .
+.venv/bin/region-hopper
 ```
 
-`pip install -e .` installs the `region-hopper` command for this folder. If the terminal says `region-hopper` is not recognized, use `py -3 -m region_hopper` on Windows or `python3 -m region_hopper` on macOS and Linux. Those do the same thing.
+Next time, skip the install. From the `Region_Hopper` folder, run `.venv/bin/region-hopper` (Windows: `.venv\Scripts\region-hopper`). `.venv/bin/python -m region_hopper` does the same thing.
 
-To run the tests as well, install the extra tools with `pip install -e ".[dev]"` and then run `pytest`. You do not need that extra install just to compare prices.
+To run the tests as well, install with `pip install -e ".[dev]"` and run `.venv/bin/python -m pytest`. You do not need that extra install just to compare prices.
 
 ### Paste the link
 
@@ -253,19 +320,19 @@ If you already know the link and the date, skip the prompts. This path is the on
 Windows PowerShell:
 
 ```powershell
-py -3 -m region_hopper "https://www.intrepidtravel.com/us/uzbekistan/central-asia-five-stans-express-174262" --date 2027-05-17
+.venv\Scripts\region-hopper "https://www.intrepidtravel.com/us/uzbekistan/central-asia-five-stans-express-174262" --date 2027-05-17
 ```
 
 macOS or Linux:
 
 ```bash
-python3 -m region_hopper "https://www.intrepidtravel.com/us/uzbekistan/central-asia-five-stans-express-174262" --date 2027-05-17
+.venv/bin/region-hopper "https://www.intrepidtravel.com/us/uzbekistan/central-asia-five-stans-express-174262" --date 2027-05-17
 ```
 
 A date range, without the prompts:
 
 ```bash
-python3 -m region_hopper "URL" --from 2027-05-01 --to 2027-05-31
+.venv/bin/region-hopper "URL" --from 2027-05-01 --to 2027-05-31
 ```
 
 With no `--date` and no `--from` / `--to`, the one-shot command compares the next 5 departures that publish a list price. `--limit 3` changes that count. Sold-out dates with no list price are skipped while it chooses those 5. If you name a date and a region has no list price, that row stays in the table as unavailable.
@@ -275,7 +342,7 @@ With no `--date` and no `--from` / `--to`, the one-shot command compares the nex
 ### `--json` and `--out`
 
 ```bash
-python3 -m region_hopper "URL" --date 2027-05-17 --json --out region-hopper-out
+.venv/bin/region-hopper "URL" --date 2027-05-17 --json --out region-hopper-out
 ```
 
 - `--json` prints the result as JSON on the screen for the one-shot command. Each row includes `url`. Agents should use this.
@@ -313,7 +380,10 @@ That region failed to load, or it hid the list price. The note says why. The oth
 Both exchange-rate sites failed. Local prices are still saved. USD is left blank rather than estimated. Run the same command again when the network is back.
 
 **`region-hopper` is not recognized.**
-Use `py -3 -m region_hopper` on Windows or `python3 -m region_hopper` on macOS and Linux, from the project folder, after `pip install -e .`. Close and reopen the terminal if you just installed it.
+Call it by its path inside the virtual environment, from the project folder: `.venv/bin/region-hopper` on macOS and Linux, `.venv\Scripts\region-hopper` on Windows. If `.venv` does not exist yet, run the install steps in the quick start.
+
+**`error: externally-managed-environment` during install.**
+You ran `pip install` outside the virtual environment. Run `python3 -m venv .venv`, then `.venv/bin/python -m pip install -e .`.
 
 **The "from" price on the website does not match the table.**
 You are looking at a different date. The notes name the headline date. Select the departure in the **Departure** column, then compare.

@@ -6,7 +6,7 @@ When you explain the tool to a person, follow the four steps in [README.md](READ
 
 1. Open [https://www.intrepidtravel.com](https://www.intrepidtravel.com). Any published region is fine (`/us/`, `/au/`, `/uk/`, `/ca/`, `/nz/`, `/eu/`, `/ie/`, `/ch/`, `/za/`, `/be/`, `/nl/`, `/de/`, `/mt/`, `/en/`). No VPN.
 2. Open the trip and copy the full address. It ends with the trip name and a numeric id, for example `https://www.intrepidtravel.com/us/uzbekistan/central-asia-five-stans-express-174262`. The same trip with `/au/` in place of `/us/` is also valid.
-3. From the repo folder, with Python 3.11+, `pip install -e .`, then `python -m region_hopper` (Windows: `py -3 -m region_hopper`). Paste the link. Pick a list number, `YYYY-MM-DD`, or `YYYY-MM-DD to YYYY-MM-DD`. A date that is not a departure start is not compared; show the nearest published departures and wait.
+3. From the repo folder, with Python 3.11+, follow the README quick start: `python3 -m venv .venv`, `.venv/bin/python -m pip install -e .`, then `.venv/bin/region-hopper` (Windows: `py -3 -m venv .venv`, `.venv\Scripts\python -m pip install -e .`, `.venv\Scripts\region-hopper`). Paste the link. Pick a list number, `YYYY-MM-DD`, or `YYYY-MM-DD to YYYY-MM-DD`. A date that is not a departure start is not compared; show the nearest published departures and wait.
 4. Read the verdict and the table (local price, USD, gap versus the US, sale/promo, deposit, notes, FX source and timestamp). To verify a row, open that row's link. It scrolls to Dates and prices and does not select the departure. The person chooses the same start date. The headline "from" price is often a different date; the notes name it.
 
 ## What this tool is
@@ -14,14 +14,15 @@ When you explain the tool to a person, follow the four steps in [README.md](READ
 `region-hopper` reads a tour URL, asks each regional site the operator itself publishes for that trip's departures, converts the published amount to USD, and writes a table. Intrepid Travel is the only adapter.
 
 ```bash
-pip install -e .
-python -m region_hopper
-python -m region_hopper --interactive
-python -m region_hopper "https://www.intrepidtravel.com/us/uzbekistan/central-asia-five-stans-express-174262" --date 2027-05-17
-python -m region_hopper "URL" --from 2027-05-01 --to 2027-05-31 --json --out region-hopper-out
+python3 -m venv .venv
+.venv/bin/python -m pip install -e ".[dev]"
+.venv/bin/region-hopper
+.venv/bin/region-hopper --interactive
+.venv/bin/region-hopper "https://www.intrepidtravel.com/us/uzbekistan/central-asia-five-stans-express-174262" --date 2027-05-17
+.venv/bin/region-hopper "URL" --from 2027-05-01 --to 2027-05-31 --json --out region-hopper-out
 ```
 
-`pip install -e ".[dev]"` adds pytest. Windows can use `py -3 -m pip` and `py -3 -m region_hopper` when `python` is not on PATH.
+Always install into `.venv`: system `pip install` fails with `externally-managed-environment` on Homebrew Python and many Linux distros. Windows paths are `.venv\Scripts\python` and `.venv\Scripts\region-hopper`. As an agent, never run without a URL: the no-argument form waits for typed input.
 
 No arguments, or `-i` / `--interactive`, asks for a trip URL and then a departure. The menu is the source locale's published departures (start, end, list price). Accept a list number, `YYYY-MM-DD`, or `YYYY-MM-DD to YYYY-MM-DD`. A date that is not a departure start is not compared; the prompt shows the nearest published departures and waits. After the report, ask whether to compare another date, another trip, or quit. Do not invent a row for a date the feed did not return.
 
