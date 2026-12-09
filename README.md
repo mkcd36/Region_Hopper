@@ -6,6 +6,14 @@ You do four things: open the operator's site, copy the trip link, run `region-ho
 
 The example trip below is Central Asia: Five Stans Express. The prices in the sample are from 8 December 2026. A run today can show different numbers. The steps stay the same.
 
+## Architecture
+
+![Architecture](docs/architecture.png)
+
+A person or an AI agent runs the CLI; an adapter registry picks one of four operator adapters from the trip link, each adapter reads the operator's public site, and the comparison step converts to USD and writes the report files and spreadsheet.
+
+Re-render the diagram with `node docs/design/architecture/render.mjs docs/design/architecture/architecture.layout.mjs --out docs --name architecture`. Add `--check` to verify that the SVG matches the layout.
+
 ## Quick start: clone and run
 
 Run these commands in order. They work for a person or for an AI agent that runs shell commands. Nothing needs an account, a key, or a VPN. You need Python 3.11 or newer and `git`.
