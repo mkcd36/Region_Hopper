@@ -38,18 +38,18 @@ What each step does:
 2. `venv` makes a private Python folder, `.venv`, inside the project. Use it. A plain `pip install` outside it fails on Homebrew Python and many Linux systems with `externally-managed-environment`.
 3. `pip install -e ".[dev]"` installs Region Hopper, its two libraries (`httpx`, `openpyxl`), and `pytest`.
 4. `pytest -q` checks the install offline. The last line should say `passed` with no failures. One live test is skipped on purpose.
-5. The last command compares the next departure of the example trip on every regional site. It takes about 30 seconds.
+5. The last command compares the next departure of the example trip on every regional site. It usually takes 15 to 60 seconds.
 
-What a good run prints: the trip name, the exchange-rate source, a `Cheapest for <date>:` line, a short table with Region, Local price, USD, and Saving vs US, and then two lines like these:
+What a good run prints: the trip name, the exchange-rate source, a `Departure <start> to <end>` line, a `Cheapest for <date>:` line, a short table with Region, Local price, USD, and Saving vs US, and then two lines like these:
 
 ```text
 Open the spreadsheet:
   open '/path/to/Region_Hopper/region-hopper-out/report-KFSS-2026-12-08_193236.xlsx'
 ```
 
-Paste that last line into the terminal to open the spreadsheet. Windows prints a `start "" "..."` line instead, and Linux prints `xdg-open`.
+Paste that last line into the terminal to open the spreadsheet. The path is quoted only when it contains spaces. Windows prints a `start "" "..."` line instead, and Linux prints `xdg-open`. The time in the file name is your computer's local time; the exchange-rate line shows the rate provider's time, usually in UTC.
 
-To compare your own trip, replace the URL with any Intrepid trip link (see steps 1 and 2 below). Choose dates with one of these:
+Departures change over time, so the dates in this README may no longer exist. Take a date from the `Departure` line of your own run, or use `--limit` to let the tool pick. To compare your own trip, replace the URL with any Intrepid trip link (see steps 1 and 2 below). Choose dates with one of these:
 
 | You want | Add |
 | --- | --- |
@@ -62,9 +62,9 @@ To pick from a menu instead, run `.venv/bin/region-hopper` (Windows: `.venv\Scri
 
 ### Notes for AI agents
 
-- Use the one-shot form above, with a URL and `--date`, `--from`/`--to`, or `--limit`. Running with no arguments starts the menu, which waits for typed input.
+- Use the one-shot form above, with a URL and `--date`, `--from`/`--to`, or `--limit`. To find valid dates, run once with `--limit 5 --json` and read `departure_start` from the rows. Running with no arguments starts the menu, which waits for typed input.
 - Call `.venv/bin/region-hopper` or `.venv/bin/python -m region_hopper` by path. You do not need to activate the virtual environment.
-- For data, add `--json` and read stdout, or read `region-hopper-out/result.json`. Each item in `rows` has `region`, `locales`, `local_price`, `currency`, `usd`, `gap_usd`, `gap_pct`, `url`, `status`, and `notes`.
+- For data, add `--json` and read stdout, or read `region-hopper-out/result.json`. Each item in `rows` has, among others, `region`, `locales`, `departure_start`, `departure_end`, `local_price`, `sale_price`, `currency`, `usd`, `gap_usd` (negative means cheaper than the US), `gap_pct`, `single_supplement_usd`, `deposit`, `deposit_usd`, `url`, `status`, `reason`, and `notes`. Rows are sorted by `usd`, lowest first, within each departure.
 - For a person, give them the `open ...` line the run printed. Each run writes a new spreadsheet, so earlier ones are kept.
 - Report only the prices the tool returns. A blank price means the site did not publish one. The rules are in [AGENTS.md](AGENTS.md).
 - Exit code 0 means success. 2 means bad arguments or a link that is not an Intrepid trip. 1 means a fetch or exchange-rate failure, with the reason on stderr.
