@@ -38,7 +38,14 @@ from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 
-from region_hopper.adapters.base import DateQuery, FetchResult
+from region_hopper.adapters.base import (  # noqa: F401  (re-exported for callers and tests)
+    AdapterError,
+    DateQuery,
+    DeparturePreview,
+    FetchResult,
+    ListedDeparture,
+    LocaleSpec,
+)
 from region_hopper.http_client import PoliteClient
 from region_hopper.models import LocalQuote
 from region_hopper.money import to_decimal
@@ -64,13 +71,6 @@ _URL_RE = re.compile(
 )
 
 
-@dataclass(frozen=True)
-class LocaleSpec:
-    code: str
-    name: str
-    currency: str
-
-
 # Order is the display preference when choosing a representative for a shared price list.
 LOCALES: tuple[LocaleSpec, ...] = (
     LocaleSpec("us", "United States", "USD"),
@@ -91,7 +91,7 @@ LOCALES: tuple[LocaleSpec, ...] = (
 LOCALE_BY_CODE = {item.code: item for item in LOCALES}
 
 
-class IntrepidError(Exception):
+class IntrepidError(AdapterError):
     """The trip URL or the product identity could not be read. No price is implied."""
 
 
@@ -104,34 +104,14 @@ class TripRef:
     currency_segment: str | None
 
 
-@dataclass(frozen=True)
-class ListedDeparture:
-    """One published departure on the site the user opened. Prices are that site's currency."""
-
-    start_date: str
-    end_date: str | None
-    list_price: Decimal | None
-    sale_price: Decimal | None
-    currency: str | None
-    status: str
-
-
-@dataclass(frozen=True)
-class DeparturePreview:
-    product_name: str | None
-    product_code: str
-    product_id: int
-    locale: str
-    locale_name: str
-    currency: str
-    departures: list[ListedDeparture]
-
-
 class IntrepidAdapter:
     name = "intrepid"
 
     def matches(self, url: str) -> bool:
         return _URL_RE.match(url.strip()) is not None
+
+    def preview(self, url: str, client: PoliteClient) -> DeparturePreview:
+        return preview_departures(url, client)
 
     def fetch(self, url: str, query: DateQuery, client: PoliteClient) -> FetchResult:
         if query.dates:
@@ -250,6 +230,8 @@ class IntrepidAdapter:
             raw_departures=raw,
             raw_pages=raw_pages,
             errors=errors,
+            locales=LOCALES,
+            deep_link_note=DEEP_LINK_NOTE,
         )
 
 

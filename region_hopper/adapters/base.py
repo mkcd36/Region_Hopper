@@ -1,12 +1,54 @@
-"""Site adapters. Implement ``fetch`` for another operator; keep the hard rules."""
+"""Site adapters. Implement ``fetch`` and ``preview`` for another operator; keep the hard rules.
+
+Locale codes are short and shared across operators so the comparison can find the
+US baseline: ``us``, ``uk``, ``ca``, ``au``, ``nz``, ``eu``, ``ie``, ``ch``, ``za``,
+``sg``, ``be``, ``nl``, ``de``, ``mt``, and ``en`` for a global / rest-of-world site.
+Each adapter lists its own ``LocaleSpec`` tuple (order = display preference) and
+passes it on ``FetchResult.locales``.
+"""
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from decimal import Decimal
 from typing import Protocol
 
 from region_hopper.http_client import PoliteClient
 from region_hopper.models import LocalQuote
+
+
+class AdapterError(Exception):
+    """A site could not be read. The message is shown to the person; no prices are guessed."""
+
+
+@dataclass(frozen=True)
+class LocaleSpec:
+    code: str
+    name: str
+    currency: str
+
+
+@dataclass(frozen=True)
+class ListedDeparture:
+    """One published departure on the site the user opened. Prices are that site's currency."""
+
+    start_date: str
+    end_date: str | None
+    list_price: Decimal | None
+    sale_price: Decimal | None
+    currency: str | None
+    status: str
+
+
+@dataclass(frozen=True)
+class DeparturePreview:
+    product_name: str | None
+    product_code: str
+    product_id: int
+    locale: str
+    locale_name: str
+    currency: str
+    departures: list[ListedDeparture]
 
 
 @dataclass
@@ -37,6 +79,8 @@ class FetchResult:
     raw_departures: dict[str, object]
     raw_pages: dict[str, object]
     errors: dict[str, str]
+    locales: tuple[LocaleSpec, ...] = ()
+    deep_link_note: str = ""
 
 
 class SiteAdapter(Protocol):
@@ -45,3 +89,5 @@ class SiteAdapter(Protocol):
     def matches(self, url: str) -> bool: ...
 
     def fetch(self, url: str, query: DateQuery, client: PoliteClient) -> FetchResult: ...
+
+    def preview(self, url: str, client: PoliteClient) -> DeparturePreview: ...

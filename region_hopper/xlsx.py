@@ -16,7 +16,6 @@ from openpyxl import Workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
 
-from region_hopper.adapters.intrepid import LOCALE_BY_CODE
 from region_hopper.models import Comparison, ReportRow
 
 MONEY = "#,##0.00"
@@ -56,15 +55,14 @@ class SiteRow:
     url: str
 
 
-def site_rows(rows: list[ReportRow]) -> list[SiteRow]:
+def site_rows(rows: list[ReportRow], names: dict[str, str] | None = None) -> list[SiteRow]:
     """Expand shared price lists to one line per site, sorted by USD, lowest first."""
     expanded: list[SiteRow] = []
     for row in rows:
         primary = row.locales[0] if row.locales else ""
         for locale in row.locales or [primary]:
-            spec = LOCALE_BY_CODE.get(locale)
             url = row.url if locale == primary else row.url.replace(f"/{primary}/", f"/{locale}/", 1)
-            region = row.region if locale == primary or spec is None else spec.name
+            region = row.region if locale == primary else (names or {}).get(locale, locale.upper())
             expanded.append(SiteRow(row=row, locale=locale, region=region, url=url))
     priced = [item for item in expanded if item.row.status == "ok" and item.row.usd is not None]
     unpriced = [item for item in expanded if item not in priced]
@@ -100,7 +98,7 @@ def write_xlsx(comparison: Comparison, path: Path) -> None:
     sheet.row_dimensions[header_row].height = 30
 
     cheapest = _cheapest_usd_by_departure(comparison.rows)
-    items = site_rows(comparison.rows)
+    items = site_rows(comparison.rows, comparison.locale_names)
     for index, item in enumerate(items, start=header_row + 1):
         _write_row(sheet, index, item, cheapest)
 

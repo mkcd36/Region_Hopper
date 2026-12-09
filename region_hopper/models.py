@@ -92,3 +92,4 @@ class Comparison:
     currencies: dict[str, str]
     crosscheck_source: str | None = None
     crosscheck_updated: str | None = None
+    locale_names: dict[str, str] = field(default_factory=dict)

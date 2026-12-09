@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from region_hopper.adapters.base import DateQuery
-from region_hopper.adapters.intrepid import DeparturePreview, IntrepidError, ListedDeparture
+from region_hopper.adapters.base import AdapterError, DeparturePreview, ListedDeparture
 from region_hopper.money import format_amount
 
 SHOW_LIMIT = 15
@@ -138,7 +138,7 @@ def session(
                 return 0
         try:
             preview = load_preview(url)
-        except (IntrepidError, OSError, ValueError) as exc:
+        except (AdapterError, OSError, ValueError) as exc:
             output_fn(f"I couldn't load that trip. {exc}")
             output_fn("Check the link and try again, or type quit.")
             url = None

@@ -6,24 +6,31 @@ import re
 from decimal import Decimal
 
 from region_hopper.adapters.base import FetchResult
-from region_hopper.adapters.intrepid import DEEP_LINK_NOTE, LOCALES
 from region_hopper.fx import FxTable
 from region_hopper.models import Comparison, LocalQuote, ReportRow
 from region_hopper.money import MoneyError, format_amount, gap_vs_base, quantize_money, to_usd
 
 _TAX_RE = re.compile(r"\b(gst|vat|sales tax|taxes|tax)\b", re.IGNORECASE)
-_LOCALE_ORDER = {spec.code: index for index, spec in enumerate(LOCALES)}
-_LOCALE_NAME = {spec.code: spec.name for spec in LOCALES}
+_FALLBACK_ORDER = 99
+
+
+def _locale_order(fetched: FetchResult) -> dict[str, int]:
+    return {spec.code: index for index, spec in enumerate(fetched.locales)}
+
+
+def _locale_names(fetched: FetchResult) -> dict[str, str]:
+    return {spec.code: spec.name for spec in fetched.locales}
 
 
 def build_comparison(fetched: FetchResult, fx: FxTable) -> Comparison:
-    clusters = _cluster(fetched.quotes, fetched.source_locale)
+    order = _locale_order(fetched)
+    clusters = _cluster(fetched.quotes, fetched.source_locale, order)
     dates = _dates(fetched.quotes)
     rows: list[ReportRow] = []
     for day in dates:
         day_rows = [_row_for(cluster, day, fx, fetched) for cluster in clusters]
         _annotate_promos(day_rows, clusters, day)
-        rows.extend(_sort_rows(day_rows))
+        rows.extend(_sort_rows(day_rows, order))
     verdicts = [_verdict(day, [row for row in rows if row.departure_start == day]) for day in dates]
     currencies = {code: format(rate, "f") for code, rate in sorted(fx.rates.items()) if code in _used_currencies(fetched.quotes)}
     return Comparison(
@@ -38,14 +45,15 @@ def build_comparison(fetched: FetchResult, fx: FxTable) -> Comparison:
         fx_source=fx.source,
         fx_updated=fx.updated,
         fx_warnings=list(fx.warnings),
-        deep_link=DEEP_LINK_NOTE,
+        deep_link=fetched.deep_link_note,
+        locale_names=_locale_names(fetched),
         currencies=currencies,
         crosscheck_source=fx.crosscheck_source,
         crosscheck_updated=fx.crosscheck_updated,
     )
 
 
-def _cluster(quotes: list[LocalQuote], source_locale: str) -> list[list[str]]:
+def _cluster(quotes: list[LocalQuote], source_locale: str, order: dict[str, int]) -> list[list[str]]:
     by_locale: dict[str, list[LocalQuote]] = {}
     for quote in quotes:
         by_locale.setdefault(quote.locale, []).append(quote)
@@ -54,10 +62,10 @@ def _cluster(quotes: list[LocalQuote], source_locale: str) -> list[list[str]]:
         grouped.setdefault(_signature(items), []).append(locale)
     clusters: list[list[str]] = []
     for members in grouped.values():
-        rep = source_locale if source_locale in members else min(members, key=lambda code: _LOCALE_ORDER.get(code, 99))
-        rest = sorted((code for code in members if code != rep), key=lambda code: _LOCALE_ORDER.get(code, 99))
+        rep = source_locale if source_locale in members else min(members, key=lambda code: order.get(code, _FALLBACK_ORDER))
+        rest = sorted((code for code in members if code != rep), key=lambda code: order.get(code, _FALLBACK_ORDER))
         clusters.append([rep, *rest])
-    clusters.sort(key=lambda members: _LOCALE_ORDER.get(members[0], 99))
+    clusters.sort(key=lambda members: order.get(members[0], _FALLBACK_ORDER))
     return clusters
 
 
@@ -87,6 +95,7 @@ def _dates(quotes: list[LocalQuote]) -> list[str]:
 
 
 def _row_for(cluster: list[str], day: str, fx: FxTable, fetched: FetchResult) -> ReportRow:
+    names = _locale_names(fetched)
     rep = cluster[0]
     quote = _quote(fetched.quotes, rep, day)
     if quote is None:
@@ -131,7 +140,7 @@ def _row_for(cluster: list[str], day: str, fx: FxTable, fetched: FetchResult) ->
     notes.extend(_difference_notes(quote, us, deposit_usd))
     if siblings:
         links = ", ".join(
-            f"[{_LOCALE_NAME.get(code, code)}]({sibling.url})"
+            f"[{names.get(code, code)}]({sibling.url})"
             for code in siblings
             if (sibling := _quote(fetched.quotes, code, day)) is not None
         )
@@ -156,7 +165,7 @@ def _row_for(cluster: list[str], day: str, fx: FxTable, fetched: FetchResult) ->
     if quote.reason and quote.status != "ok":
         notes.append(quote.reason)
 
-    region = _LOCALE_NAME.get(rep, rep)
+    region = names.get(rep, rep)
     return ReportRow(
         region=region,
         locales=[rep, *siblings],
@@ -299,10 +308,10 @@ def _verdict(day: str, rows: list[ReportRow]) -> str:
     return f"Cheapest for {day}: {names} at {format_amount(cheapest.usd)} USD, same as the US price. {link}"
 
 
-def _sort_rows(rows: list[ReportRow]) -> list[ReportRow]:
+def _sort_rows(rows: list[ReportRow], order: dict[str, int]) -> list[ReportRow]:
     def key(row: ReportRow) -> tuple:
         missing = row.usd is None
-        return (missing, row.usd if row.usd is not None else Decimal(0), _LOCALE_ORDER.get(row.locales[0], 99))
+        return (missing, row.usd if row.usd is not None else Decimal(0), order.get(row.locales[0], _FALLBACK_ORDER))
 
     return sorted(rows, key=key)
 

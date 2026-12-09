@@ -2,7 +2,7 @@ import json
 from decimal import Decimal
 
 from region_hopper.adapters.base import FetchResult
-from region_hopper.adapters.intrepid import LOCALE_BY_CODE, quote_for
+from region_hopper.adapters.intrepid import DEEP_LINK_NOTE, LOCALE_BY_CODE, LOCALES, quote_for
 from region_hopper.compare import build_comparison
 from region_hopper.fx import FxTable, parse_er_api
 from region_hopper.nuxt import PageFacts
@@ -74,6 +74,8 @@ def fixture_comparison(fixtures):
         raw_departures={},
         raw_pages={},
         errors={},
+        locales=LOCALES,
+        deep_link_note=DEEP_LINK_NOTE,
     )
     comparison = build_comparison(fetched, fx)
     return comparison
@@ -130,6 +132,8 @@ def test_failed_region_stays_unavailable_and_is_not_priced():
         raw_departures={},
         raw_pages={},
         errors={"uk": "departures HTTP 500: upstream"},
+        locales=LOCALES,
+        deep_link_note=DEEP_LINK_NOTE,
     )
     fx = FxTable(source="test", updated="n/a", rates={"USD": Decimal(1), "GBP": Decimal("0.77")})
     comparison = build_comparison(fetched, fx)
