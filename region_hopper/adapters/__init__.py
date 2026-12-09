@@ -1,4 +1,4 @@
-"""Operator adapters. Intrepid is the only implementation."""
+"""Operator adapters. Add one line to ADAPTERS per operator."""
 
 from region_hopper.adapters.intrepid import IntrepidAdapter
 
@@ -12,5 +12,5 @@ def adapter_for(url: str):
     known = ", ".join(adapter.name for adapter in ADAPTERS)
     raise ValueError(
         f"no adapter matches {url}. Supported operators: {known}. "
-        "G Adventures, Exodus, and others are not implemented."
+        "Others are not implemented."
     )

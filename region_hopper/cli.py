@@ -11,7 +11,7 @@ from pathlib import Path
 from region_hopper import __version__
 from region_hopper.adapters import adapter_for
 from region_hopper.adapters.base import DateQuery
-from region_hopper.adapters.intrepid import IntrepidError
+from region_hopper.adapters.base import AdapterError
 from region_hopper.compare import build_comparison
 from region_hopper.fx import FxError, load_fx
 from region_hopper.http_client import PoliteClient
@@ -100,12 +100,11 @@ def main(argv: list[str] | None = None) -> int:
 
 
 def run_interactive(args: argparse.Namespace, preset: DateQuery | None) -> int:
-    from region_hopper.adapters.intrepid import preview_departures
     from region_hopper.interactive import session
 
     def load_preview(url: str):
         with PoliteClient(delay_seconds=args.delay) as http:
-            return preview_departures(url, http)
+            return adapter_for(url).preview(url, http)
 
     def run_comparison(url: str, query: DateQuery) -> tuple[int, str]:
         code, _markdown, shown = execute(url, query, args)
@@ -132,7 +131,7 @@ def execute(url: str, query: DateQuery, args: argparse.Namespace) -> tuple[int, 
         with PoliteClient(delay_seconds=args.delay) as http:
             try:
                 fetched = adapter.fetch(url, query, http)
-            except IntrepidError as exc:
+            except AdapterError as exc:
                 return 1, "", str(exc)
             currencies = {quote.currency.upper() for quote in fetched.quotes if quote.currency}
             currencies.update(
