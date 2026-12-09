@@ -11,6 +11,7 @@ const SPINE = 625; // registry fans out to the adapters along this x
 const LANE = 565; // one-shot path from the CLI to the registry
 
 export default {
+  logos: "./logos",
   ariaLabel:
     "Architecture of Region Hopper, a command-line tool that compares one trip's published price across an operator's regional websites. A person or an AI agent runs the CLI, either one-shot with a trip link or through an interactive prompt. An adapter registry picks one of four adapters from the link: Intrepid Travel, Exodus Travels, Contiki and Trafalgar, or Royal Caribbean. Each adapter reads the operator's public website, one request per regional site. Two public exchange-rate services supply USD rates. The comparison step merges regional sites with identical published prices, converts to USD and computes the gap versus the US. The tool writes a markdown report, a CSV file, a JSON result, a timestamped spreadsheet and the raw responses. A strip shows the path from a trip link to a spreadsheet row. A side panel lists the hard rules: public pages only, no geolocation tricks and no invented prices.",
 
@@ -32,7 +33,7 @@ export default {
     { id: "r3", x: 32, y: 502, w: 166, h: 80, icon: "shield", name: "No guesses", lines: ["a missing price", "is unavailable"] },
 
     // CLI panel
-    { id: "cli", x: 266, y: 120, w: 270, h: 98, icon: "code", name: "Command line", lines: ["URL plus --date, --from,", "--to, --limit, --json,", "--out; no URL asks"] },
+    { id: "cli", x: 266, y: 120, w: 270, h: 98, icon: "code", name: "Command line", lines: ["URL plus --date, --from,", "--to, --limit, --json,", "--out; no URL: it asks"], tech: ["python"] },
     { id: "prompt", x: 266, y: 268, w: 270, h: 80, icon: "list", name: "Interactive prompt", lines: ["menu of departures;", "number, date or range"] },
     { id: "registry", x: 266, y: 400, w: 270, h: 98, icon: "plug", name: "Adapter registry", lines: ["matches the link to", "one adapter; unknown", "operators are refused"] },
 
@@ -49,16 +50,16 @@ export default {
     { id: "o4", x: 1045, y: ROWS[3], w: 320, h: 98, icon: "globe", name: "Royal Caribbean", lines: ["POST /cruises/graph;", "?country= and &currency=", "select the market"] },
 
     // Comparison
-    { id: "compare", x: 665, y: 700, w: 270, h: 98, icon: "chart", name: "Cluster, USD, gap", lines: ["merges sites with the same", "published prices; USD and", "gap versus the US"] },
+    { id: "compare", x: 665, y: 700, w: 270, h: 98, icon: "chart", name: "Cluster, USD, gap", lines: ["merges sites with the same", "published prices; USD and", "gap versus the US"], tech: ["python"] },
 
     // Exchange rates
     { id: "fx1", x: 1045, y: 700, w: 320, h: 80, icon: "coins", name: "open.er-api.com", lines: ["primary, USD base"] },
     { id: "fx2", x: 1045, y: 796, w: 320, h: 80, icon: "coins", name: "Frankfurter", lines: ["ECB cross-check; warns", "if a rate is over 1% apart"] },
 
     // Outputs
-    { id: "md", x: 32, y: 700, w: 270, h: 80, icon: "list", name: "report.md", lines: ["verdict lines, then", "the table"] },
+    { id: "md", x: 32, y: 700, w: 270, h: 80, icon: "list", name: "report.md", lines: ["verdict lines, then", "the table"], tech: ["markdown"] },
     { id: "csv", x: 318, y: 700, w: 270, h: 80, icon: "list", name: "report.csv", lines: ["one row per site,", "machine contract"] },
-    { id: "json", x: 32, y: 798, w: 270, h: 80, icon: "code", name: "result.json", lines: ["verdicts, rows with links,", "fx, markdown"] },
+    { id: "json", x: 32, y: 798, w: 270, h: 80, icon: "code", name: "result.json", lines: ["verdicts, rows with links,", "fx, markdown"], tech: ["json"] },
     { id: "xlsx", x: 318, y: 798, w: 270, h: 80, icon: "pie", name: "report-*.xlsx", lines: ["timestamped, new each run;", "one row per site"] },
     { id: "raw", x: 32, y: 896, w: 270, h: 80, icon: "bucket", name: "raw/", lines: ["API bodies, page data,", "fx samples, unmodified"] },
     { id: "stdout", x: 318, y: 896, w: 270, h: 80, icon: "browser", name: "Screen", lines: ["short summary, or the", "JSON with --json"] },
