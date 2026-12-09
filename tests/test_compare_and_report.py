@@ -33,7 +33,7 @@ EXPECTED = {
 }
 
 
-def test_fixture_departure_converts_and_links(fixtures):
+def fixture_comparison(fixtures):
     rates, updated = parse_er_api(json.loads((fixtures / "fx_erapi.json").read_text()))
     fx = FxTable(source="open.er-api.com (USD base)", updated=updated, rates=rates)
     quotes = []
@@ -76,6 +76,11 @@ def test_fixture_departure_converts_and_links(fixtures):
         errors={},
     )
     comparison = build_comparison(fetched, fx)
+    return comparison
+
+
+def test_fixture_departure_converts_and_links(fixtures):
+    comparison = fixture_comparison(fixtures)
     by_locale = {row.locales[0]: row for row in comparison.rows}
     assert "en" not in by_locale
     us = next(row for row in comparison.rows if "us" in row.locales)

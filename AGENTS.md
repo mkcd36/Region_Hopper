@@ -25,11 +25,12 @@ python -m region_hopper "URL" --from 2027-05-01 --to 2027-05-31 --json --out reg
 
 No arguments, or `-i` / `--interactive`, asks for a trip URL and then a departure. The menu is the source locale's published departures (start, end, list price). Accept a list number, `YYYY-MM-DD`, or `YYYY-MM-DD to YYYY-MM-DD`. A date that is not a departure start is not compared; the prompt shows the nearest published departures and waits. After the report, ask whether to compare another date, another trip, or quit. Do not invent a row for a date the feed did not return.
 
-A URL without `-i` is the one-shot path for scripts and agents. No date on that path: the next 5 departures that publish a list price (sold-out dates with no `lowestPrice` are skipped). `--limit` changes that count. `--json` on that path prints JSON to stdout. During prompts, the screen stays markdown and `--json` still writes `result.json`.
+A URL without `-i` is the one-shot path for scripts and agents. No date on that path: the next 5 departures that publish a list price (sold-out dates with no `lowestPrice` are skipped). `--limit` changes that count. `--json` on that path prints JSON to stdout. During prompts, the screen stays plain text and `--json` still writes `result.json`.
 
-On the one-shot path, `--json` prints that same JSON to stdout. Files always land in `--out` (default `region-hopper-out/`):
+On the one-shot path, `--json` prints that same JSON to stdout. Without `--json`, stdout is a short summary, not the markdown table: the trip name, the FX line, the cheapest region per departure, and a compact table. Files always land in `--out` (default `region-hopper-out/`):
 
 - `report.md` — verdict lines, then the table
+- `report.xlsx` — formatted workbook for people (sheet "Comparison"): one row per regional site with its trip link, sorted by USD ascending, unpriced rows last. `report.csv` and `result.json` remain the machine contracts.
 - `report.csv`
 - `result.json` — `schema_version`, `verdicts`, `rows` (each row has `url`), `fx`, `markdown`
 - `raw/departures-<locale>.json` — API body, unmodified

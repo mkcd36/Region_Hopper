@@ -47,6 +47,55 @@ def render_markdown(comparison: Comparison) -> str:
     return "\n".join(lines)
 
 
+def render_summary(comparison: Comparison, out_dir: str | None = None) -> str:
+    """Short plain-text view for the terminal. The full detail lives in the saved files."""
+    title = comparison.product_name or comparison.product_code
+    lines = [title, f"Exchange rates: {comparison.fx_source}, {comparison.fx_updated}.", ""]
+    days = list(dict.fromkeys(row.departure_start for row in comparison.rows))
+    if not days:
+        lines.append("No departures to compare.")
+    for day, verdict in zip(days, comparison.verdicts):
+        rows = [row for row in comparison.rows if row.departure_start == day]
+        end = next((row.departure_end for row in rows if row.departure_end), None)
+        lines.append(f"Departure {day}" + (f" to {end}" if end else ""))
+        lines.append(verdict.split(" https://")[0])
+        lines.append("")
+        table = [("Region", "Local price", "USD", "Saving vs US")]
+        for row in rows:
+            ok = row.status == "ok"
+            table.append(
+                (
+                    row.region,
+                    _money(row.local_price, row.currency) if ok else "unavailable",
+                    _money(row.usd, "USD") if row.usd is not None else "—",
+                    _saving(row),
+                )
+            )
+        widths = [max(len(item[i]) for item in table) for i in range(4)]
+        for number, item in enumerate(table):
+            lines.append(
+                "  ".join(
+                    item[i].ljust(widths[i]) if i == 0 else item[i].rjust(widths[i]) for i in range(4)
+                ).rstrip()
+            )
+            if number == 0:
+                lines.append("  ".join("-" * width for width in widths))
+        lines.append("")
+    if out_dir is not None:
+        lines.append(f"Spreadsheet: {out_dir}/report.xlsx  (links, deposits, notes)")
+        lines.append(f"Also saved: {out_dir}/report.md, report.csv, result.json")
+    return "\n".join(lines) + "\n"
+
+
+def _saving(row: ReportRow) -> str:
+    if row.gap_usd is None or row.gap_pct is None:
+        return "—"
+    if row.gap_usd == 0:
+        return "US price" if "us" in row.locales else "same as US"
+    word = "saves" if row.gap_usd < 0 else "costs"
+    return f"{word} {format_amount(abs(row.gap_usd))} ({abs(row.gap_pct):.2f}%)" + ("" if row.gap_usd < 0 else " more")
+
+
 def render_csv(comparison: Comparison) -> str:
     buffer = StringIO()
     writer = csv.DictWriter(buffer, fieldnames=_CSV_FIELDS)

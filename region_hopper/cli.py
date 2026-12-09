@@ -15,7 +15,8 @@ from region_hopper.adapters.intrepid import IntrepidError
 from region_hopper.compare import build_comparison
 from region_hopper.fx import FxError, load_fx
 from region_hopper.http_client import PoliteClient
-from region_hopper.report import render_csv, render_json, render_markdown
+from region_hopper.report import render_csv, render_json, render_markdown, render_summary
+from region_hopper.xlsx import write_xlsx
 
 
 class UsageError(Exception):
@@ -54,7 +55,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--out",
         default="region-hopper-out",
-        help="Directory for report.md, report.csv, result.json, and raw JSON (default: ./region-hopper-out).",
+        help="Directory for report.xlsx, report.md, report.csv, result.json, and raw JSON (default: ./region-hopper-out).",
     )
     parser.add_argument(
         "--delay",
@@ -83,6 +84,7 @@ def main(argv: list[str] | None = None) -> int:
         except UsageError as exc:
             print(str(exc), file=sys.stderr)
             return 2
+        args.interactive_session = True
         return run_interactive(args, preset)
     try:
         query = _query_from_args(args)
@@ -106,10 +108,8 @@ def run_interactive(args: argparse.Namespace, preset: DateQuery | None) -> int:
             return preview_departures(url, http)
 
     def run_comparison(url: str, query: DateQuery) -> tuple[int, str]:
-        code, markdown, shown = execute(url, query, args)
-        if code != 0:
-            return code, shown
-        return 0, markdown
+        code, _markdown, shown = execute(url, query, args)
+        return code, shown
 
     return session(
         load_preview=load_preview,
@@ -151,7 +151,10 @@ def execute(url: str, query: DateQuery, args: argparse.Namespace) -> tuple[int, 
     except Exception as exc:
         return 1, "", f"region-hopper failed: {exc}"
     markdown = render_markdown(comparison)
-    shown = render_json(comparison) if args.json else markdown
+    if args.json and not getattr(args, "interactive_session", False):
+        shown = render_json(comparison)
+    else:
+        shown = render_summary(comparison, str(out))
     return 0, markdown, shown
 
 
@@ -193,6 +196,10 @@ def _save(out: Path, comparison, fetched, fx) -> None:
     (out / "report.csv").write_text(render_csv(comparison), encoding="utf-8")
     (out / "result.json").write_text(render_json(comparison), encoding="utf-8")
     _save_raw(out, fetched, fx)
+    try:
+        write_xlsx(comparison, out / "report.xlsx")
+    except OSError as exc:  # e.g. the workbook is open in Excel on Windows
+        print(f"Could not write {out / 'report.xlsx'}: {exc}. Close it and run again.", file=sys.stderr)
 
 
 def _save_raw(out: Path, fetched, fx) -> None:
