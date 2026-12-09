@@ -584,3 +584,10 @@ def test_comparison_from_a_regional_url_still_finds_the_us_baseline(fixtures):
 
 def test_markets_list_matches_the_locales():
     assert [market.code for market in MARKETS] == [spec.code for spec in LOCALES]
+
+
+def test_rows_do_not_claim_the_link_misses_the_sailing(fixtures):
+    result, _ = fetch(fixtures)
+    comparison = build_comparison(result, fx_table())
+    assert comparison.rows
+    assert all("does not preselect" not in row.notes for row in comparison.rows)

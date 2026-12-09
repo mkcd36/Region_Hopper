@@ -332,6 +332,7 @@ class RclAdapter:
             errors=errors,
             locales=LOCALES,
             deep_link_note=DEEP_LINK_NOTE,
+            link_selects_departure=True,
         )
 
 
