@@ -113,3 +113,14 @@ def test_summary_local_price_is_the_sale_price_the_usd_column_converts(fixtures)
     assert "10,580 AUD" not in au_line and f"{au.local_price:,.0f} AUD " not in au_line
     us_line = next(line for line in text.splitlines() if line.startswith("United States"))
     assert "(sale)" not in us_line
+
+
+def test_site_rows_use_each_sites_own_url_not_a_path_rewrite(fixtures):
+    comparison = fixture_comparison(fixtures)
+    us = next(row for row in comparison.rows if "us" in row.locales)
+    # An operator whose sites differ by domain, not by a /{locale}/ path segment.
+    us.url = "https://www.example.com/trips/x"
+    us.site_urls = {"us": us.url, "en": "https://www.example.co.uk/trips/x"}
+    items = {item.locale: item.url for item in site_rows([us])}
+    assert items["en"] == "https://www.example.co.uk/trips/x"
+    assert items["us"] == "https://www.example.com/trips/x"

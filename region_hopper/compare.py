@@ -169,6 +169,11 @@ def _row_for(cluster: list[str], day: str, fx: FxTable, fetched: FetchResult) ->
     return ReportRow(
         region=region,
         locales=[rep, *siblings],
+        site_urls={
+            code: sibling.url
+            for code in [rep, *siblings]
+            if (sibling := _quote(fetched.quotes, code, day)) is not None
+        },
         departure_start=quote.start_date if quote else day,
         departure_end=quote.end_date,
         currency=quote.currency,

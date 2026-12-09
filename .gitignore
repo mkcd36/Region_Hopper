@@ -32,3 +32,6 @@ out/
 # Local scratch
 tmp/
 *.log
+
+# Agent worktrees
+.claude/worktrees/

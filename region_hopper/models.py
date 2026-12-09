@@ -73,6 +73,7 @@ class ReportRow:
     notes: str
     status: str
     reason: str | None = None
+    site_urls: dict[str, str] = field(default_factory=dict)  # locale -> that site's own trip URL
 
 
 @dataclass
