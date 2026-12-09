@@ -591,3 +591,13 @@ def test_rows_do_not_claim_the_link_misses_the_sailing(fixtures):
     comparison = build_comparison(result, fx_table())
     assert comparison.rows
     assert all("does not preselect" not in row.notes for row in comparison.rows)
+
+
+def test_package_code_with_a_one_digit_night_count_is_read():
+    url = (
+        "https://www.royalcaribbean.com/itinerary/4-night-perfect-day-cococay-bahamas-cruise-from-miami-on-wonder-WN4BH355"
+        "?sailDate=2027-01-11&packageCode=WN4BH355&groupId=WN04MIA-1040267344&country=USA"
+    )
+    ref = parse_url(url)
+    assert (ref.code, ref.ship, ref.nights, ref.sail_date) == ("WN4BH355", "WN", 4, "2027-01-11")
+    assert parse_url("https://www.royalcaribbean.com/itinerary/bahamas-cruise-WN4BH355").nights == 4

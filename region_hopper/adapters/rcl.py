@@ -148,7 +148,9 @@ _URL_RE = re.compile(
     r"/itinerary/(?P<slug>[^/?#]+)/?(?:\?(?P<query>[^#]*))?(?:#.*)?$",
     re.IGNORECASE,
 )
-_CODE_RE = re.compile(r"[A-Z]{2}\d{2}[A-Z0-9]{2,}")
+# Ship (2 letters), nights (1 or 2 digits: SR04X058, WN4BH355), then the route.
+_CODE_RE = re.compile(r"[A-Z]{2}\d{1,2}[A-Z][A-Z0-9]+")
+_CODE_NIGHTS_RE = re.compile(r"[A-Z]{2}(\d{1,2})")
 _DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 
 
@@ -361,7 +363,7 @@ def parse_url(url: str) -> ItineraryRef:
     if sail_date is not None and not _DATE_RE.match(sail_date):
         raise RclError(f"sailDate {sail_date!r} is not YYYY-MM-DD")
     nights_match = re.match(r"(\d+)-night", slug, re.IGNORECASE)
-    nights = int(nights_match.group(1)) if nights_match else int(code[2:4])
+    nights = int(nights_match.group(1)) if nights_match else int(_CODE_NIGHTS_RE.match(code).group(1))
     return ItineraryRef(
         market=market.code,
         slug=slug,
