@@ -35,3 +35,6 @@ tmp/
 
 # Agent worktrees
 .claude/worktrees/
+
+# Backups from the local permissions script
+.claude/*.bak.*

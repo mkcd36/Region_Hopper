@@ -5,7 +5,11 @@ alwaysApply: true
 
 # Region Hopper
 
-Compare a tour's published regional prices and convert them to USD. Read `AGENTS.md` for the full method. Human steps are the four numbered steps in `README.md`. Intrepid is the only adapter.
+Compare a tour's published regional prices and convert them to USD. Read `AGENTS.md` for the full method. Human steps are the four numbered steps in `README.md`.
+
+Supported operators: Intrepid Travel, Exodus Travels, Contiki, Trafalgar, and Royal Caribbean. The URL picks the adapter. Each adapter lives under `region_hopper/adapters/` and has its own LOCALES list.
+
+The examples below use Intrepid.
 
 ```bash
 region-hopper
@@ -14,17 +18,18 @@ region-hopper "https://www.intrepidtravel.com/us/uzbekistan/central-asia-five-st
 region-hopper "URL" --json --out region-hopper-out
 ```
 
-No arguments or `-i` prompts for a trip link, then a numbered departure list. A typed date that is not a departure gets the nearest published dates. A URL without `-i` stays one-shot. No date on that path: the next 5 departures that publish a list price. `--json` prints `result.json` on the one-shot path. Every row's `url` is that region's trip page.
+No arguments or `-i` prompts for a trip link, then a numbered departure list. A typed date that is not a departure gets the nearest published dates. A URL without `-i` stays one-shot. No date on that path: the next 5 departures that publish a list price. `--json` prints `result.json` on the one-shot path. Every row's `url` is that region's trip page. For Royal Caribbean, it is the sailing page.
 
 ## Hard rules
 
 - Never invent, interpolate, average, or estimate a price, FX rate, deposit, or supplement.
 - A failed region or a hidden list price is `unavailable` with the reason. Do not write `0`.
 - No VPN, spoofed geolocation, forged country cookie or IP header, login, checkout, or captcha bypass.
-- Only locales and currencies the operator publishes. Intrepid: `us, ca, uk, au, nz, eu, ie, ch, za, be, nl, de, mt, en`.
+- Only locales and currencies the operator publishes. Each adapter has its own LOCALES list. Intrepid: `us, ca, uk, au, nz, eu, ie, ch, za, be, nl, de, mt, en`.
 - Descriptive User-Agent and `--delay` (default 0.5s) between requests.
 - Do not open booking, hold, or payment URLs.
 - If Intrepid omits `lowestPrice`, do not promote a room-option amount into the price column. Raw JSON is saved as returned.
+- Select a market only the way the site's own page does for that regional URL: its URL path or query string, plus the headers that page itself sends with values taken from the URL's market. Never an IP header, a location cookie, a booking or room-selection page, or a bot-check bypass.
 
 ## Intrepid
 
@@ -35,5 +40,14 @@ There is no departure deep link. `startDate`, `departureDate`, `departure`, and 
 USD math uses open.er-api.com (USD base). Frankfurter (ECB) is the cross-check. Record source and timestamp. Do not convert if both fail.
 
 Gap vs US = this region's payable USD minus the US payable USD. Payable means `discountedPrice` when it differs from `price`, otherwise `price`.
+
+## Other operators
+
+Read the operator's section in `AGENTS.md` before you change or run its adapter.
+
+- Contiki and Trafalgar never call `/api/*`, `bookings.contiki.com`, or `bookCTAUrl`.
+- Trafalgar pages list only their first 10 of about 220 departures. Say so in the report. Do not treat that list as complete.
+- Exodus Australia and New Zealand publish in GBP. Convert the GBP figure with the FX rules above. Do not label it AUD or NZD.
+- Royal Caribbean compares one stateroom class, with taxes and fees included. Its links open the sailing.
 
 `pytest` runs the offline fixtures. Live smoke needs `REGION_HOPPER_LIVE=1`.

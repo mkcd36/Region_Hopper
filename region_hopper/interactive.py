@@ -23,7 +23,7 @@ _ANOTHER_TRIP = {"2", "trip", "new", "different", "different trip"}
 _QUIT_MENU = {"3", "q", "quit", "exit", "done"}
 
 URL_HINT = (
-    "Paste an Intrepid trip link, like "
+    "Paste a trip link from Intrepid, Exodus, Contiki, Trafalgar or Royal Caribbean, like "
     "https://www.intrepidtravel.com/us/uzbekistan/central-asia-five-stans-express-174262"
 )
 

@@ -1,8 +1,8 @@
 # Region Hopper
 
-Region Hopper compares one Intrepid trip's published price on each regional website and converts those prices to US dollars. It uses the prices Intrepid publishes. It does not guess a missing price.
+Region Hopper compares one trip's published price on each regional website of its operator and converts those prices to US dollars. It uses the prices the operator publishes. It does not guess a missing price. It supports Intrepid Travel, Exodus Travels, Contiki, Trafalgar and Royal Caribbean cruises (see [Supported operators](#supported-operators)).
 
-You do four things: open Intrepid, copy the trip link, run `region-hopper` and pick dates, then read the table and check a region's page yourself.
+You do four things: open the operator's site, copy the trip link, run `region-hopper` and pick dates, then read the table and check a region's page yourself.
 
 The example trip below is Central Asia: Five Stans Express. The prices in the sample are from 8 December 2026. A run today can show different numbers. The steps stay the same.
 
@@ -49,7 +49,7 @@ Open the spreadsheet:
 
 Paste that last line into the terminal to open the spreadsheet. The path is quoted only when it contains spaces. Windows prints a `start "" "..."` line instead, and Linux prints `xdg-open`. The time in the file name is your computer's local time; the exchange-rate line shows the rate provider's time, usually in UTC.
 
-Departures change over time, so the dates in this README may no longer exist. Take a date from the `Departure` line of your own run, or use `--limit` to let the tool pick. To compare your own trip, replace the URL with any Intrepid trip link (see steps 1 and 2 below). Choose dates with one of these:
+Departures change over time, so the dates in this README may no longer exist. Take a date from the `Departure` line of your own run, or use `--limit` to let the tool pick. To compare your own trip, replace the URL with any supported trip link (see Supported operators and steps 1 and 2 below). Choose dates with one of these:
 
 | You want | Add |
 | --- | --- |
@@ -67,13 +67,32 @@ To pick from a menu instead, run `.venv/bin/region-hopper` (Windows: `.venv\Scri
 - For data, add `--json` and read stdout, or read `region-hopper-out/result.json`. Each item in `rows` has, among others, `region`, `locales`, `departure_start`, `departure_end`, `local_price`, `sale_price`, `currency`, `usd`, `gap_usd` (negative means cheaper than the US), `gap_pct`, `single_supplement_usd`, `deposit`, `deposit_usd`, `url`, `status`, `reason`, and `notes`. Rows are sorted by `usd`, lowest first, within each departure.
 - For a person, give them the `open ...` line the run printed. Each run writes a new spreadsheet, so earlier ones are kept.
 - Report only the prices the tool returns. A blank price means the site did not publish one. The rules are in [AGENTS.md](AGENTS.md).
-- Exit code 0 means success. 2 means bad arguments or a link that is not an Intrepid trip. 1 means a fetch or exchange-rate failure, with the reason on stderr.
+- Exit code 0 means success. 2 means bad arguments or a link that is not a supported trip. 1 means a fetch or exchange-rate failure, with the reason on stderr.
 
 The four steps below explain the same flow in more detail.
 
-## 1. Open Intrepid
+## Supported operators
 
-Go to [https://www.intrepidtravel.com](https://www.intrepidtravel.com).
+The tool compares prices for these operators. The Intrepid example is the main worked example in this README. The other operators work the same way: paste the trip link, pick a departure, and read the table.
+
+| Operator | Example link | Regional sites compared | Notes |
+| --- | --- | --- | --- |
+| Intrepid Travel | `https://www.intrepidtravel.com/us/uzbekistan/central-asia-five-stans-express-174262` | us, ca, uk, au, nz, eu, ie, ch, za, be, nl, de, mt, en | The link scrolls to Dates and prices. Pick the date yourself. |
+| Exodus Travels | `https://www.exodustravels.com/us/trips/tanzania-holidays/walking/kilimanjaro-climb-lemosho-route/tyr` | United States (/us/), Canada (/ca/), Australia (/au/), New Zealand (/nz/), United Kingdom (exodus.co.uk), Rest of world (exodustravels.com with no prefix) | The Australia and New Zealand sites publish prices in GBP, so they usually match the UK row. Pick the date yourself on the page. |
+| Contiki | `https://www.contiki.com/en-us/tours/european-discovery` | en-us, en-ca, en-gb, en-au, en-nz, en-eu, en-za, en-sg | Singapore prices are in USD. Prices are the base room (MULTI_SHARE). Pick the date yourself on the page. |
+| Trafalgar | `https://www.trafalgar.com/en-us/tours/best-of-italy` | The same eight sites as Contiki | Prices are the base room (TWIN). Each regional page lists only its first 10 of about 220 departures. A date outside that window is not compared, and the tool says "N of M departures". |
+| Royal Caribbean (cruises) | `https://www.royalcaribbean.com/itinerary/4-night-catalina-ensenada-cruise-from-san-diego-on-serenade-SR04X058?sailDate=2027-02-07&packageCode=SR04X058` | United States (root site), United Kingdom (/gbr/en/), Australia (/aus/en/), Singapore (/sgp/en/) | Canada and New Zealand are not compared because their sites serve the US prices. One stateroom class is compared per run: the class most markets price, then the lowest of INTERIOR, OUTSIDE, BALCONY and DELUXE. Prices are per person, double occupancy, taxes and fees included. Singapore publishes taxes separately; the tool adds them and says so. Sale prices are not read. The link opens that sailing. |
+
+Example results, checked 2026-12-08:
+
+- Exodus Kilimanjaro Lemosho, 2027-01-10: UK, Australia and New Zealand 4,473.91 USD vs US 5,335 USD (16.14% less).
+- Contiki European Discovery, 2027-04-18: Canada 3,137 CAD on sale (2,201.30 USD) vs US 2,495 USD (11.77% less).
+- Trafalgar Best of Italy, 2027-03-14: New Zealand 7,495 NZD (4,053.97 USD) vs US 4,595 USD (11.77% less).
+- Royal Caribbean Catalina and Ensenada, 2027-02-07, interior: US 198.76 USD was cheapest; Australia 660.85 AUD (434.47 USD).
+
+## 1. Open the operator's site
+
+The steps use Intrepid as the example. Any operator in the table above works the same way. Start on that operator's site. For Intrepid, go to [https://www.intrepidtravel.com](https://www.intrepidtravel.com).
 
 Any region Intrepid offers is fine. The site puts a short region code in the address bar, right after the domain:
 
@@ -98,8 +117,10 @@ You do not need a VPN, a different country, or an account. The tool asks each re
 
 ## 2. Copy the trip link
 
+The link can come from any supported operator. The [Supported operators](#supported-operators) table has an example link for each one.
+
 1. Search or browse to the trip you want.
-2. Open the trip page. The address bar should end with the trip name and a number, for example `-174262`. That number is the trip id.
+2. Open the trip page. For Intrepid, the address bar should end with the trip name and a number, for example `-174262`. That number is the trip id.
 3. Copy the whole address.
 
 This United States link is a valid example:
@@ -170,7 +191,7 @@ The program says:
 Paste the trip link (or type quit):
 ```
 
-Paste the address you copied and press Enter. `www.intrepidtravel.com/...` without `https://` is accepted. A link that is not an Intrepid trip page is rejected, and the program asks again. Type `quit` to stop.
+Paste the address you copied and press Enter. `www.intrepidtravel.com/...` without `https://` is accepted. A link that is not a supported trip page is rejected, and the program asks again. Type `quit` to stop.
 
 ### Pick the dates
 
@@ -260,6 +281,8 @@ The regional link cannot select the departure for you. Intrepid's trip page has 
 3. Ignore the big "from" price at the top until you have checked the date. That headline is often a different departure. The notes name that date, for example "Headline from-price on this page is 9,995 AUD for 2027-08-11".
 4. In the dates list, select the same start date as the **Departure** column, for example 17 May 2027.
 5. Compare the price on the page with the **Local price** column. Currency and amount should match what the table printed.
+
+Other operators' pages can lay out the dates differently. Pick the same start date on the page.
 
 Australia for the sample departure:
 
@@ -365,13 +388,13 @@ Files written every run:
 ## Troubleshooting
 
 **"That link isn't a trip page this tool can read."**
-The address is not an Intrepid trip URL. Open the trip page and copy the address again. It should contain a region code such as `/us/` or `/au/`, and it should end with the trip name and a number.
+The address is not a supported trip URL. Open the trip page and copy the address again. An Intrepid address should contain a region code such as `/us/` or `/au/`, and it should end with the trip name and a number.
 
 **"I couldn't load that trip."**
 The site did not return a readable trip page, or the network failed. Check that the page opens in your browser, then try the link again. The raw error is included in the message. One failed attempt does not invent a price.
 
 **"That trip has no upcoming departures in the dates I could load."**
-Intrepid did not publish upcoming departures for that trip in the window that was requested. Try another trip, or run again later.
+The operator did not publish upcoming departures for that trip in the window that was requested. Try another trip, or run again later.
 
 **One region says unavailable, and the others have prices.**
 That region failed to load, or it hid the list price. The note says why. The other rows are the prices those sites did publish. A sold-out date often has no list price even when a room amount is still buried in the saved JSON. The table does not copy that buried amount into the price column. You can see it in `raw/departures-<locale>.json`.
@@ -392,13 +415,14 @@ You are looking at a different date. The notes name the headline date. Select th
 
 This is not legal advice.
 
-- No VPN is required. The tool uses the region choices Intrepid publishes. It does not pretend to be in another country.
+- No VPN is required. The tool uses the region choices the operator publishes. It does not pretend to be in another country.
 - Prices change. The sample numbers are from 8 December 2026. Run the tool again before you book.
 - The USD amount is a mid-market conversion. A card issuer can use a different rate and can add a foreign-transaction fee. The amount on your statement can be higher than the USD column.
 - A lower price on another region's site is not a promise that you can buy it. The operator may sell that site only to residents, or may reprice a booking. Refunds, chargebacks, and consumer-protection rules follow that seller's region and your card.
 - Travel insurance bought at home may treat a booking from a foreign site as a different contract. Read the policy.
 - Deposits, what is included, and the pay-in-full deadline can differ by region. The notes flag differences the pages actually published. They do not list every contract term.
 - Confirm the departure on the regional link yourself. The link opens the dates section and leaves the date for you to select.
+- Prices are published amounts on the date of the run and change often. Exchange rates come from open.er-api.com with a Frankfurter cross-check.
 
 ## If you are changing the code
 
@@ -410,4 +434,11 @@ pytest
 
 Offline tests use fixtures captured on 8 December 2026 in `tests/fixtures/`. The live smoke test runs only when `REGION_HOPPER_LIVE=1`.
 
-Another tour operator would be a new adapter in `region_hopper/adapters/`. G Adventures and Exodus are not implemented.
+Each operator is an adapter module in `region_hopper/adapters/`:
+
+- `intrepid.py` for Intrepid Travel
+- `exodus.py` for Exodus Travels
+- `ttc.py` for Contiki and Trafalgar
+- `rcl.py` for Royal Caribbean cruises
+
+Another tour operator would be a new adapter there. G Adventures is not implemented.

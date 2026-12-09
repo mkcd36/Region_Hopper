@@ -27,8 +27,9 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         prog="region-hopper",
         description=(
-            "Compare one tour's published price across a operator's regional websites "
-            "and convert each price to USD. Intrepid Travel is the supported operator."
+            "Compare one tour's published price across an operator's regional websites "
+            "and convert each price to USD. Supported: Intrepid Travel, Exodus Travels, "
+            "Contiki, Trafalgar and Royal Caribbean."
         ),
     )
     parser.add_argument(
