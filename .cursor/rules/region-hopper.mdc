@@ -8,11 +8,13 @@ alwaysApply: true
 Compare a tour's published regional prices and convert them to USD. Read `AGENTS.md` for the full method. Intrepid is the only adapter.
 
 ```bash
+region-hopper
+region-hopper --interactive
 region-hopper "https://www.intrepidtravel.com/us/uzbekistan/central-asia-five-stans-express-174262" --date 2027-05-17
 region-hopper "URL" --json --out region-hopper-out
 ```
 
-No date: the next 5 departures that publish a list price. `--json` prints `result.json`. Every row's `url` is that region's trip page.
+No arguments or `-i` prompts for a trip link, then a numbered departure list. A typed date that is not a departure gets the nearest published dates. A URL without `-i` stays one-shot. No date on that path: the next 5 departures that publish a list price. `--json` prints `result.json` on the one-shot path. Every row's `url` is that region's trip page.
 
 ## Hard rules
 

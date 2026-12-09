@@ -17,6 +17,8 @@ The console script is `region-hopper`. `python -m region_hopper` works the same 
 ## Usage
 
 ```bash
+region-hopper
+region-hopper --interactive
 region-hopper "https://www.intrepidtravel.com/us/uzbekistan/central-asia-five-stans-express-174262" --date 2027-05-17
 ```
 
@@ -25,14 +27,43 @@ region-hopper "URL" --from 2027-05-01 --to 2027-06-30
 region-hopper "URL" --json --out region-hopper-out
 ```
 
+With no arguments, or with `-i` / `--interactive`, the tool asks for a trip link and then shows upcoming departures as a numbered list. Type a number, a start date (`2027-05-17`), or a range (`2027-05-01 to 2027-05-31`). A date that is not a departure gets the nearest real departures instead of a made-up price. After the report it asks whether to try another date, another trip, or quit.
+
+The flags above are unchanged. Passing a URL still runs once and exits.
+
 | Flag | Meaning |
 | --- | --- |
+| *(no arguments)* or `-i` / `--interactive` | Step-by-step prompts. |
 | `--date YYYY-MM-DD` | One departure start date. |
 | `--from` / `--to` | Inclusive range. Omit both and the tool takes the next 5 departures that publish a list price. |
 | `--limit N` | How many upcoming priced departures to take when no date is given. Default 5. |
-| `--json` | Print JSON instead of the markdown table. |
+| `--json` | Print JSON instead of the markdown table. In the prompt flow the screen stays in plain text and JSON is still written to the output folder. |
 | `--out DIR` | Where to write the report and raw JSON. Default `region-hopper-out/`. |
 | `--delay SECONDS` | Pause between requests. Default 0.5. |
+
+A short prompt session looks like this:
+
+```text
+Paste the trip link (or type quit): https://www.intrepidtravel.com/us/...174262
+Upcoming departures for Central Asia: Five Stans Express (KFSS).
+The price next to each date is the United States list price (USD).
+1. 2027-05-03 to 2027-05-26 - 9,390 USD
+2. 2027-05-10 to 2027-06-02 - 8,760 USD
+3. 2027-05-17 to 2027-06-09 - 9,030 USD
+Type a number, a start date, or a range: 2027-05-18
+No departure starts on 2027-05-18.
+Nearby departures:
+3. 2027-05-17 to 2027-06-09 - 9,030 USD
+- 2027-05-21 to 2027-06-13 - price not published
+Type a number, a start date, or a range: 3
+Cheapest for 2027-05-17: Australia at 6,953.47 USD. ...
+What next?
+1. Another departure on this same trip
+2. A different trip
+3. Quit
+```
+
+The list prices in that sketch are the United States list prices from the 2026-12-08 capture. The report that follows is the same table as a non-interactive run.
 
 With no date, sold-out dates that omit a list price are skipped while choosing those 5. If you name a date and the region has no list price, the row stays in the table as unavailable.
 

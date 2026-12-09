@@ -30,7 +30,17 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
             "and convert each price to USD. Intrepid Travel is the supported operator."
         ),
     )
-    parser.add_argument("url", help="Trip page URL, including the region code (for example /us/...).")
+    parser.add_argument(
+        "url",
+        nargs="?",
+        help="Trip page URL, including the region code (for example /us/...). Leave it out to be prompted.",
+    )
+    parser.add_argument(
+        "-i",
+        "--interactive",
+        action="store_true",
+        help="Ask for the trip link and departure in plain prompts. Also starts when you pass no arguments.",
+    )
     parser.add_argument("--date", help="One departure start date, YYYY-MM-DD.")
     parser.add_argument("--from", dest="date_from", help="First departure date to include, YYYY-MM-DD.")
     parser.add_argument("--to", dest="date_to", help="Last departure date to include, YYYY-MM-DD.")
@@ -58,45 +68,97 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
 
 def main(argv: list[str] | None = None) -> int:
     args = parse_args(argv)
+    interactive = bool(args.interactive) or (
+        args.url is None and not args.date and not args.date_from and not args.date_to
+    )
+    if args.url is None and not interactive:
+        print(
+            "Pass a trip URL, or run region-hopper with no arguments for step-by-step prompts.",
+            file=sys.stderr,
+        )
+        return 2
+    if interactive:
+        try:
+            preset = _preset_query(args)
+        except UsageError as exc:
+            print(str(exc), file=sys.stderr)
+            return 2
+        return run_interactive(args, preset)
     try:
         query = _query_from_args(args)
-        adapter = adapter_for(args.url)
-    except (UsageError, ValueError) as exc:
+    except UsageError as exc:
         print(str(exc), file=sys.stderr)
         return 2
+    code, _markdown, shown = execute(args.url, query, args)
+    if code != 0:
+        print(shown, file=sys.stderr)
+        return code
+    sys.stdout.write(shown)
+    return 0
 
+
+def run_interactive(args: argparse.Namespace, preset: DateQuery | None) -> int:
+    from region_hopper.adapters.intrepid import preview_departures
+    from region_hopper.interactive import session
+
+    def load_preview(url: str):
+        with PoliteClient(delay_seconds=args.delay) as http:
+            return preview_departures(url, http)
+
+    def run_comparison(url: str, query: DateQuery) -> tuple[int, str]:
+        code, markdown, shown = execute(url, query, args)
+        if code != 0:
+            return code, shown
+        return 0, markdown
+
+    return session(
+        load_preview=load_preview,
+        run_comparison=run_comparison,
+        input_fn=input,
+        output_fn=print,
+        initial_url=args.url,
+        initial_query=preset,
+    )
+
+
+def execute(url: str, query: DateQuery, args: argparse.Namespace) -> tuple[int, str, str]:
+    """Run one comparison. Returns (code, markdown, text for the terminal or error)."""
     out = Path(args.out)
+    try:
+        adapter = adapter_for(url)
+    except ValueError as exc:
+        return 2, "", str(exc)
     try:
         with PoliteClient(delay_seconds=args.delay) as http:
             try:
-                fetched = adapter.fetch(args.url, query, http)
+                fetched = adapter.fetch(url, query, http)
             except IntrepidError as exc:
-                print(str(exc), file=sys.stderr)
-                return 1
+                return 1, "", str(exc)
             currencies = {quote.currency.upper() for quote in fetched.quotes if quote.currency}
             currencies.update(
-                quote.deposit_currency.upper()
-                for quote in fetched.quotes
-                if quote.deposit_currency
+                quote.deposit_currency.upper() for quote in fetched.quotes if quote.deposit_currency
             )
             try:
                 fx = load_fx(http.client, currencies)
             except FxError as exc:
-                print(str(exc), file=sys.stderr)
-                print("Local prices were fetched but are not converted. Raw JSON is still saved.", file=sys.stderr)
                 _save_raw(out, fetched, fx=None)
-                return 1
+                message = (
+                    f"{exc}\nLocal prices were fetched but are not converted. Raw JSON is still saved."
+                )
+                return 1, "", message
         comparison = build_comparison(fetched, fx)
         _save(out, comparison, fetched, fx)
     except Exception as exc:
-        print(f"region-hopper failed: {exc}", file=sys.stderr)
-        return 1
+        return 1, "", f"region-hopper failed: {exc}"
+    markdown = render_markdown(comparison)
+    shown = render_json(comparison) if args.json else markdown
+    return 0, markdown, shown
 
-    if args.json:
-        sys.stdout.write(render_json(comparison))
-    else:
-        sys.stdout.write(render_markdown(comparison))
-    return 0
+
+def _preset_query(args: argparse.Namespace) -> DateQuery | None:
+    if not args.date and not args.date_from and not args.date_to:
+        return None
+    return _query_from_args(args)
 
 
 def _query_from_args(args: argparse.Namespace) -> DateQuery:
