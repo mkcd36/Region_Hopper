@@ -69,7 +69,7 @@ def render_summary(comparison: Comparison, out_dir: str | None = None, xlsx_path
             table.append(
                 (
                     row.region,
-                    _money(row.local_price, row.currency) if ok else "unavailable",
+                    _payable_local(row) if ok else "unavailable",
                     _money(row.usd, "USD") if row.usd is not None else "—",
                     _saving(row),
                 )
@@ -105,6 +105,13 @@ def open_command(path: Path, platform: str | None = None) -> str:
         return f'start "" "{absolute}"'
     opener = "open" if platform == "darwin" else "xdg-open"
     return f"{opener} {shlex.quote(absolute)}"
+
+
+def _payable_local(row: ReportRow) -> str:
+    """The local price the USD column converts: the sale price when one is published."""
+    if row.sale_price is not None:
+        return f"{_money(row.sale_price, row.currency)} (sale)"
+    return _money(row.local_price, row.currency)
 
 
 def _saving(row: ReportRow) -> str:

@@ -101,3 +101,15 @@ def test_open_command_per_platform(tmp_path):
     assert open_command(path, "darwin") == f"open '{path.resolve()}'"
     assert open_command(path, "linux") == f"xdg-open '{path.resolve()}'"
     assert open_command(path, "win32") == f'start "" "{path.resolve()}"'
+
+
+def test_summary_local_price_is_the_sale_price_the_usd_column_converts(fixtures):
+    comparison = fixture_comparison(fixtures)
+    au = next(row for row in comparison.rows if "au" in row.locales)
+    au.sale_price = Decimal("9000")
+    text = render_summary(comparison, "region-hopper-out", None)
+    au_line = next(line for line in text.splitlines() if line.startswith("Australia"))
+    assert "9,000 AUD (sale)" in au_line
+    assert "10,580 AUD" not in au_line and f"{au.local_price:,.0f} AUD " not in au_line
+    us_line = next(line for line in text.splitlines() if line.startswith("United States"))
+    assert "(sale)" not in us_line
