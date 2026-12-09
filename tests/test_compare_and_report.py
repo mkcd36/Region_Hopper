@@ -174,3 +174,9 @@ def test_two_unavailable_regions_are_not_merged_as_same_prices():
     comparison = build_comparison(fetched, fx)
     assert sorted(row.locales for row in comparison.rows) == [["eu"], ["ie"]]
     assert all("Same published prices" not in row.notes for row in comparison.rows)
+
+
+def test_intrepid_rows_still_say_the_link_does_not_preselect_the_date(fixtures):
+    comparison = fixture_comparison(fixtures)
+    priced = [row for row in comparison.rows if row.usd is not None]
+    assert priced and all("does not preselect" in row.notes for row in priced)

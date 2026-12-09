@@ -156,7 +156,8 @@ def _row_for(cluster: list[str], day: str, fx: FxTable, fetched: FetchResult) ->
         notes.append("Single supplement is compulsory for a solo traveller.")
     if quote.departure_id is not None:
         notes.append(f"Departure id {quote.departure_id}.")
-    notes.append(f"Pick {quote.start_date} on the page; the link does not preselect it.")
+    if not fetched.link_selects_departure:
+        notes.append(f"Pick {quote.start_date} on the page; the link does not preselect it.")
     if quote.from_price is not None and quote.from_price_date and quote.from_price_date != quote.start_date:
         notes.append(
             "Headline from-price on this page is "

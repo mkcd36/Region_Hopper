@@ -81,6 +81,8 @@ class FetchResult:
     errors: dict[str, str]
     locales: tuple[LocaleSpec, ...] = ()
     deep_link_note: str = ""
+    # True when each quote's url already opens that departure (e.g. a sailDate query).
+    link_selects_departure: bool = False
 
 
 class SiteAdapter(Protocol):

@@ -1,0 +1,242 @@
+{
+  "data": {
+    "cruiseSearch": {
+      "results": {
+        "total": 1,
+        "cruises": [
+          {
+            "id": "SR04SAN-3051025153",
+            "productViewLink": "itinerary/4-night-catalina-ensenada-cruise-from-san-diego-on-serenade-SR04X058?sailDate=2027-02-21&packageCode=SR04X058&groupId=SR04SAN-3051025153&country=SGP",
+            "masterSailing": {
+              "itinerary": {
+                "code": "SR04X058",
+                "name": "Catalina & Ensenada Cruise",
+                "sailingNights": 4,
+                "totalNights": 4,
+                "ship": {
+                  "code": "SR",
+                  "name": "Serenade of the Seas"
+                }
+              }
+            },
+            "sailings": [
+              {
+                "id": "SR04X059_2027-02-07",
+                "itinerary": {
+                  "code": "SR04X059"
+                },
+                "sailDate": "2027-02-07",
+                "startDate": "2027-02-07",
+                "endDate": "2027-02-11",
+                "taxesAndFees": {
+                  "value": 229.5
+                },
+                "taxesAndFeesIncluded": false,
+                "stateroomClassPricing": [
+                  {
+                    "price": {
+                      "value": 184.5,
+                      "currency": {
+                        "code": "SGD"
+                      }
+                    },
+                    "stateroomClass": {
+                      "id": "INTERIOR",
+                      "content": {
+                        "code": "I"
+                      }
+                    }
+                  },
+                  {
+                    "price": {
+                      "value": 242,
+                      "currency": {
+                        "code": "SGD"
+                      }
+                    },
+                    "stateroomClass": {
+                      "id": "OUTSIDE",
+                      "content": {
+                        "code": "O"
+                      }
+                    }
+                  },
+                  {
+                    "price": {
+                      "value": 200,
+                      "currency": {
+                        "code": "SGD"
+                      }
+                    },
+                    "stateroomClass": {
+                      "id": "BALCONY",
+                      "content": {
+                        "code": "B"
+                      }
+                    }
+                  },
+                  {
+                    "price": {
+                      "value": 827,
+                      "currency": {
+                        "code": "SGD"
+                      }
+                    },
+                    "stateroomClass": {
+                      "id": "DELUXE",
+                      "content": {
+                        "code": "D"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "SR04X058_2027-02-14",
+                "itinerary": {
+                  "code": "SR04X058"
+                },
+                "sailDate": "2027-02-14",
+                "startDate": "2027-02-14",
+                "endDate": "2027-02-18",
+                "taxesAndFees": {
+                  "value": 230.18
+                },
+                "taxesAndFeesIncluded": false,
+                "stateroomClassPricing": [
+                  {
+                    "price": {
+                      "value": 195,
+                      "currency": {
+                        "code": "SGD"
+                      }
+                    },
+                    "stateroomClass": {
+                      "id": "INTERIOR",
+                      "content": {
+                        "code": "I"
+                      }
+                    }
+                  },
+                  {
+                    "price": {
+                      "value": 259,
+                      "currency": {
+                        "code": "SGD"
+                      }
+                    },
+                    "stateroomClass": {
+                      "id": "OUTSIDE",
+                      "content": {
+                        "code": "O"
+                      }
+                    }
+                  },
+                  {
+                    "price": {
+                      "value": 466.5,
+                      "currency": {
+                        "code": "SGD"
+                      }
+                    },
+                    "stateroomClass": {
+                      "id": "BALCONY",
+                      "content": {
+                        "code": "B"
+                      }
+                    }
+                  },
+                  {
+                    "price": {
+                      "value": 1020,
+                      "currency": {
+                        "code": "SGD"
+                      }
+                    },
+                    "stateroomClass": {
+                      "id": "DELUXE",
+                      "content": {
+                        "code": "D"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "SR04X060_2027-03-07",
+                "itinerary": {
+                  "code": "SR04X060"
+                },
+                "sailDate": "2027-03-07",
+                "startDate": "2027-03-07",
+                "endDate": "2027-03-11",
+                "taxesAndFees": {
+                  "value": 229.5
+                },
+                "taxesAndFeesIncluded": false,
+                "stateroomClassPricing": [
+                  {
+                    "price": {
+                      "value": 213.5,
+                      "currency": {
+                        "code": "SGD"
+                      }
+                    },
+                    "stateroomClass": {
+                      "id": "INTERIOR",
+                      "content": {
+                        "code": "I"
+                      }
+                    }
+                  },
+                  {
+                    "price": {
+                      "value": 236,
+                      "currency": {
+                        "code": "SGD"
+                      }
+                    },
+                    "stateroomClass": {
+                      "id": "OUTSIDE",
+                      "content": {
+                        "code": "O"
+                      }
+                    }
+                  },
+                  {
+                    "price": {
+                      "value": 311.5,
+                      "currency": {
+                        "code": "SGD"
+                      }
+                    },
+                    "stateroomClass": {
+                      "id": "BALCONY",
+                      "content": {
+                        "code": "B"
+                      }
+                    }
+                  },
+                  {
+                    "price": {
+                      "value": 887,
+                      "currency": {
+                        "code": "SGD"
+                      }
+                    },
+                    "stateroomClass": {
+                      "id": "DELUXE",
+                      "content": {
+                        "code": "D"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}
