@@ -5,7 +5,7 @@ alwaysApply: true
 
 # Region Hopper
 
-Compare a tour's published regional prices and convert them to USD. Read `AGENTS.md` for the full method. Intrepid is the only adapter.
+Compare a tour's published regional prices and convert them to USD. Read `AGENTS.md` for the full method. Human steps are the four numbered steps in `README.md`. Intrepid is the only adapter.
 
 ```bash
 region-hopper

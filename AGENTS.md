@@ -2,23 +2,32 @@
 
 This file is the method and the rules for any model driving Region Hopper. `.cursor/rules/region-hopper.mdc` repeats them. Do not improvise a price.
 
+When you explain the tool to a person, follow the four steps in [README.md](README.md). Do not invent a different flow.
+
+1. Open [https://www.intrepidtravel.com](https://www.intrepidtravel.com). Any published region is fine (`/us/`, `/au/`, `/uk/`, `/ca/`, `/nz/`, `/eu/`, `/ie/`, `/ch/`, `/za/`, `/be/`, `/nl/`, `/de/`, `/mt/`, `/en/`). No VPN.
+2. Open the trip and copy the full address. It ends with the trip name and a numeric id, for example `https://www.intrepidtravel.com/us/uzbekistan/central-asia-five-stans-express-174262`. The same trip with `/au/` in place of `/us/` is also valid.
+3. From the repo folder, with Python 3.11+, `pip install -e .`, then `python -m region_hopper` (Windows: `py -3 -m region_hopper`). Paste the link. Pick a list number, `YYYY-MM-DD`, or `YYYY-MM-DD to YYYY-MM-DD`. A date that is not a departure start is not compared; show the nearest published departures and wait.
+4. Read the verdict and the table (local price, USD, gap versus the US, sale/promo, deposit, notes, FX source and timestamp). To verify a row, open that row's link. It scrolls to Dates and prices and does not select the departure. The person chooses the same start date. The headline "from" price is often a different date; the notes name it.
+
 ## What this tool is
 
 `region-hopper` reads a tour URL, asks each regional site the operator itself publishes for that trip's departures, converts the published amount to USD, and writes a table. Intrepid Travel is the only adapter.
 
 ```bash
-pip install -e ".[dev]"
-region-hopper
-region-hopper --interactive
-region-hopper "https://www.intrepidtravel.com/us/uzbekistan/central-asia-five-stans-express-174262" --date 2027-05-17
-region-hopper "URL" --from 2027-05-01 --to 2027-05-31 --json --out region-hopper-out
+pip install -e .
+python -m region_hopper
+python -m region_hopper --interactive
+python -m region_hopper "https://www.intrepidtravel.com/us/uzbekistan/central-asia-five-stans-express-174262" --date 2027-05-17
+python -m region_hopper "URL" --from 2027-05-01 --to 2027-05-31 --json --out region-hopper-out
 ```
+
+`pip install -e ".[dev]"` adds pytest. Windows can use `py -3 -m pip` and `py -3 -m region_hopper` when `python` is not on PATH.
 
 No arguments, or `-i` / `--interactive`, asks for a trip URL and then a departure. The menu is the source locale's published departures (start, end, list price). Accept a list number, `YYYY-MM-DD`, or `YYYY-MM-DD to YYYY-MM-DD`. A date that is not a departure start is not compared; the prompt shows the nearest published departures and waits. After the report, ask whether to compare another date, another trip, or quit. Do not invent a row for a date the feed did not return.
 
-A URL without `-i` is the old one-shot path. No date on that path: the next 5 departures that publish a list price (sold-out dates with no `lowestPrice` are skipped). `--limit` changes that count. `--json` during prompts still writes `result.json` and prints the markdown report on screen.
+A URL without `-i` is the one-shot path for scripts and agents. No date on that path: the next 5 departures that publish a list price (sold-out dates with no `lowestPrice` are skipped). `--limit` changes that count. `--json` on that path prints JSON to stdout. During prompts, the screen stays markdown and `--json` still writes `result.json`.
 
-`--json` prints `result.json` to stdout. Files always land in `--out` (default `region-hopper-out/`):
+On the one-shot path, `--json` prints that same JSON to stdout. Files always land in `--out` (default `region-hopper-out/`):
 
 - `report.md` — verdict lines, then the table
 - `report.csv`

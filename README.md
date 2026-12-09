@@ -1,93 +1,169 @@
 # Region Hopper
 
-Compare one tour's published price across a tour operator's regional websites and convert each price to USD.
+Region Hopper compares one Intrepid trip's published price on each regional website and converts those prices to US dollars. It uses the prices Intrepid publishes. It does not guess a missing price.
 
-The first operator is [Intrepid Travel](https://www.intrepidtravel.com). You give a trip URL and, if you want, a departure date. The tool requests every regional locale Intrepid publishes, lines up the same departure, and reports the gap versus the US price in dollars and percent. It does not estimate a missing price.
+You do four things: open Intrepid, copy the trip link, run `region-hopper` and pick dates, then read the table and check a region's page yourself.
 
-## Install
+The example trip below is Central Asia: Five Stans Express. The prices in the sample are from 8 December 2026. A run today can show different numbers. The steps stay the same.
 
-Python 3.11 or newer.
+## 1. Open Intrepid
 
-```bash
-pip install -e ".[dev]"
-```
+Go to [https://www.intrepidtravel.com](https://www.intrepidtravel.com).
 
-The console script is `region-hopper`. `python -m region_hopper` works the same way.
+Any region Intrepid offers is fine. The site puts a short region code in the address bar, right after the domain:
 
-## Usage
-
-```bash
-region-hopper
-region-hopper --interactive
-region-hopper "https://www.intrepidtravel.com/us/uzbekistan/central-asia-five-stans-express-174262" --date 2027-05-17
-```
-
-```bash
-region-hopper "URL" --from 2027-05-01 --to 2027-06-30
-region-hopper "URL" --json --out region-hopper-out
-```
-
-With no arguments, or with `-i` / `--interactive`, the tool asks for a trip link and then shows upcoming departures as a numbered list. Type a number, a start date (`2027-05-17`), or a range (`2027-05-01 to 2027-05-31`). A date that is not a departure gets the nearest real departures instead of a made-up price. After the report it asks whether to try another date, another trip, or quit.
-
-The flags above are unchanged. Passing a URL still runs once and exits.
-
-| Flag | Meaning |
+| Address starts with | Region |
 | --- | --- |
-| *(no arguments)* or `-i` / `--interactive` | Step-by-step prompts. |
-| `--date YYYY-MM-DD` | One departure start date. |
-| `--from` / `--to` | Inclusive range. Omit both and the tool takes the next 5 departures that publish a list price. |
-| `--limit N` | How many upcoming priced departures to take when no date is given. Default 5. |
-| `--json` | Print JSON instead of the markdown table. In the prompt flow the screen stays in plain text and JSON is still written to the output folder. |
-| `--out DIR` | Where to write the report and raw JSON. Default `region-hopper-out/`. |
-| `--delay SECONDS` | Pause between requests. Default 0.5. |
+| `/us/` | United States |
+| `/ca/` | Canada |
+| `/uk/` | United Kingdom |
+| `/au/` | Australia |
+| `/nz/` | New Zealand |
+| `/eu/` | Europe |
+| `/ie/` | Ireland |
+| `/ch/` | Switzerland |
+| `/za/` | South Africa |
+| `/be/` | Belgium |
+| `/nl/` | Netherlands |
+| `/de/` | Germany |
+| `/mt/` | Malta |
+| `/en/` | Global English site |
 
-A short prompt session looks like this:
+You do not need a VPN, a different country, or an account. The tool asks each regional site for the price that site publishes.
+
+## 2. Copy the trip link
+
+1. Search or browse to the trip you want.
+2. Open the trip page. The address bar should end with the trip name and a number, for example `-174262`. That number is the trip id.
+3. Copy the whole address.
+
+This United States link is a valid example:
 
 ```text
-Paste the trip link (or type quit): https://www.intrepidtravel.com/us/...174262
-Upcoming departures for Central Asia: Five Stans Express (KFSS).
-The price next to each date is the United States list price (USD).
+https://www.intrepidtravel.com/us/uzbekistan/central-asia-five-stans-express-174262
+```
+
+The same trip on the Australia site is also valid. Only the region code changes:
+
+```text
+https://www.intrepidtravel.com/au/uzbekistan/central-asia-five-stans-express-174262
+```
+
+`/us/`, `/au/`, `/uk/`, and the other codes in the table above are all accepted. Copy whichever page you are looking at.
+
+The price shown next to each date in the menu is the list price on the site you copied. A `/us/` link shows US dollars. An `/au/` link shows Australian dollars. The comparison afterward still checks every region.
+
+## 3. Install and run
+
+You need Python 3.11 or newer. Check the version before you install.
+
+Windows PowerShell:
+
+```powershell
+py -3 --version
+```
+
+If `py` is not recognized, try `python --version`. The first line of the answer should say `Python 3.11` or a newer 3.x version.
+
+macOS or Linux:
+
+```bash
+python3 --version
+```
+
+Download the project and install it from the folder that contains `pyproject.toml`.
+
+Windows PowerShell:
+
+```powershell
+git clone https://github.com/mkcd36/Region_Hopper.git
+cd Region_Hopper
+py -3 -m pip install -e .
+py -3 -m region_hopper
+```
+
+macOS or Linux:
+
+```bash
+git clone https://github.com/mkcd36/Region_Hopper.git
+cd Region_Hopper
+python3 -m pip install -e .
+python3 -m region_hopper
+```
+
+`pip install -e .` installs the `region-hopper` command for this folder. If the terminal says `region-hopper` is not recognized, use `py -3 -m region_hopper` on Windows or `python3 -m region_hopper` on macOS and Linux. Those do the same thing.
+
+To run the tests as well, install the extra tools with `pip install -e ".[dev]"` and then run `pytest`. You do not need that extra install just to compare prices.
+
+### Paste the link
+
+The program says:
+
+```text
+Paste the trip link (or type quit):
+```
+
+Paste the address you copied and press Enter. `www.intrepidtravel.com/...` without `https://` is accepted. A link that is not an Intrepid trip page is rejected, and the program asks again. Type `quit` to stop.
+
+### Pick the dates
+
+The program lists upcoming departures. Each line has a number, the start date, the end date, and the list price on the site you pasted:
+
+```text
 1. 2027-05-03 to 2027-05-26 - 9,390 USD
 2. 2027-05-10 to 2027-06-02 - 8,760 USD
 3. 2027-05-17 to 2027-06-09 - 9,030 USD
+```
+
+You can answer in three ways:
+
+1. A list number, such as `3`. That compares the departure on that line.
+2. A start date, written `YYYY-MM-DD`, such as `2027-05-17`.
+3. A range, such as `2027-05-01 to 2027-05-31`. You can also write `2027-05-01..2027-05-31`. The report includes every departure in that window that has a published price.
+
+If you type a date that is not a departure start, nothing is priced. The program shows the nearest departures and waits. Some nearby dates say `price not published`. That means Intrepid left the list price off that date (often because it is sold out). Pick a numbered line, or type one of the start dates it showed.
+
+```text
 Type a number, a start date, or a range: 2027-05-18
 No departure starts on 2027-05-18.
 Nearby departures:
 3. 2027-05-17 to 2027-06-09 - 9,030 USD
 - 2027-05-21 to 2027-06-13 - price not published
-Type a number, a start date, or a range: 3
-Cheapest for 2027-05-17: Australia at 6,953.47 USD. ...
-What next?
-1. Another departure on this same trip
-2. A different trip
-3. Quit
+Type one of those numbers or start dates, or try a different date.
 ```
 
-The list prices in that sketch are the United States list prices from the 2026-12-08 capture. The report that follows is the same table as a non-interactive run.
+The comparison itself takes a moment. It asks every regional site, one after another.
 
-With no date, sold-out dates that omit a list price are skipped while choosing those 5. If you name a date and the region has no list price, the row stays in the table as unavailable.
+## 4. Read the prices
 
-## Output
+The first line is the verdict: the cheapest region, the USD amount, the savings versus the United States, and that region's link.
 
-The terminal shows one verdict line per departure, then a markdown table. The same text is `report.md`. Also written:
+Then there is a table. Read it left to right:
 
-- `report.csv`
-- `result.json` for agents (`schema_version`, `verdicts`, `rows`, `fx`, `markdown`)
-- `raw/departures-<locale>.json` — the departures API body, unmodified
-- `raw/page-<locale>.json` — deposit, headline from-price, inclusion fingerprint
-- `raw/fx-primary.json` and `raw/fx-crosscheck.json`
+| Column | What it means |
+| --- | --- |
+| Region | The site that published this price. One row can stand for several sites when they published the same numbers. The notes list the others, each with its own link. |
+| Departure | Start date and end date. This is the date you must select on the website. |
+| Local price | The price in that region's currency, such as `10,560 AUD` or `5,745 GBP`. |
+| Sale / promo | A dash means Intrepid did not publish a sale. When a sale is published, this column shows it, and the USD column uses the sale price. |
+| USD | The local price converted to US dollars at the mid-market rate. |
+| Gap vs US $ | This region's USD price minus the US price. A minus sign means cheaper than the United States. A plus sign means more expensive. `0` is the US row. |
+| Gap vs US % | That dollar gap as a percent of the US price. |
+| Single supplement | The extra charge to have a room to yourself, in local currency and about that much in USD. It is not included in the trip price. |
+| Deposit | What the trip page says you pay to hold the booking, in local currency and about that much in USD. A deposit of 400 in Australian dollars is not 400 US dollars. |
+| Regional link | Opens that region's trip page. Use this to check the price yourself. |
+| Notes | Seats, the departure id, a reminder of which date to select, and anything that differs from the US page (deposit, inclusions, a sale in only one region). |
 
-Every row has the clickable URL of that region's trip page. Intrepid does not offer a query parameter that preselects a departure (see below), so the link is the trip page at `#dates-and-prices` and the notes name the date to select. The headline "from" price on the page is often a different date.
+Above the table, the report names the exchange-rate source and the time it was updated, for example:
 
-Columns: region, departure, local price, sale price or promo, USD, gap versus the US in $ and %, single supplement, deposit, regional link, notes.
+```text
+FX: open.er-api.com (USD base), updated Tue, 08 Dec 2026 00:02:31 +0000.
+Cross-check: Frankfurter (ECB), 2026-12-08. USD amounts use the primary source.
+```
 
-Locales that return the same price, supplement, deposit, and page text are one row. The note lists the other locales and their URLs. On Intrepid, `eu`, `ie`, `be`, `nl`, `de`, and `mt` are all EUR, and `en` uses USD like `us`. They are collapsed only when the responses actually match.
+The USD column uses open.er-api.com. Frankfurter (the European Central Bank's published rates) is only a check. If those two rates differ by more than 1%, the report says so and still uses open.er-api.com. If open.er-api.com is down, the report says it used Frankfurter. If both are down, local prices stay in the table and USD is left blank.
 
-USD uses the sale price when the API publishes `discountedPrice` and it differs from the list price. Otherwise it uses the list price. The gap is that USD amount minus the US USD amount. Negative means cheaper than the US.
-
-## Worked example
-
-Captured 2026-12-08 for Central Asia: Five Stans Express (`KFSS` / `174262`), departure **2027-05-17 to 2027-06-09**. FX is the bundled open.er-api.com snapshot (USD base, updated Tue, 08 Dec 2026 00:02:31 +0000). These are published list prices, not card rates.
+On 8 December 2026, departure 17 May 2027 to 9 June 2027 looked like this. Australia was cheapest.
 
 | Region | Local price | USD | Gap vs US |
 | --- | --- | --- | --- |
@@ -100,87 +176,163 @@ Captured 2026-12-08 for Central Asia: Five Stans Express (`KFSS` / `174262`), de
 | Canada | 10,860 CAD | 7,628.20 | −1,401.80 (−15.52%) |
 | United States | 9,030 USD | 9,030.00 | 0 |
 
-Verdict from that snapshot: Australia is cheapest, about 6,953.47 USD, saving 2,076.53 USD (23.00%) versus the US price of 9,030 USD.
+Europe's row that day also covered Ireland, Belgium, the Netherlands, Germany, and Malta, because those sites published the same euro price. The Global English site (`/en/`) matched the United States. The notes in a live report list those links. There was no sale price on that departure. Deposits were 400 in most local currencies, 200 GBP in the United Kingdom, and 4,000 ZAR in South Africa.
 
-Australia: <https://www.intrepidtravel.com/au/uzbekistan/central-asia-five-stans-express-174262#dates-and-prices>
+The same text is saved as `region-hopper-out/report.md`. `report.csv` and `result.json` are written next to it.
 
-A live run on 2026-12-08, same URL and `--date 2027-05-17`, reproduced this table to the cent. open.er-api.com was still timestamped Tue, 08 Dec 2026 00:02:31 +0000. Frankfurter’s ECB rates for 2026-12-08 stayed inside 1%, so no FX warning was raised.
+### Check a region yourself
 
-That run also showed:
+The regional link cannot select the departure for you. Intrepid's trip page has no query parameter that preselects a date. The link ends in `#dates-and-prices`, which only scrolls to the dates section.
 
-- Europe’s row is Ireland, Belgium, the Netherlands, Germany, and Malta as well. Global (`en`) matched the United States. Both collapses are from the responses, not from an assumption.
-- No region published a sale price or a highlighted deal on this departure.
-- Departure id `2753838` was the same in every currency. Six seats were listed.
-- Deposits are not a flat 400. United States 400 USD, United Kingdom 200 GBP (about 260 USD), South Africa 4,000 ZAR (about 230 USD), and 400 in AUD, NZD, CHF, EUR, and CAD.
-- Inclusion text and important notes matched inside each collapsed group, so those flags stayed quiet.
-- Headline from-prices were a different date in every region (US 2027-06-04, Australia 2027-08-11, Switzerland 2027-06-09, and others).
+1. Open the regional link from the table.
+2. Find **Dates and prices** on that page. The link should already have scrolled there.
+3. Ignore the big "from" price at the top until you have checked the date. That headline is often a different departure. The notes name that date, for example "Headline from-price on this page is 9,995 AUD for 2027-08-11".
+4. In the dates list, select the same start date as the **Departure** column, for example 17 May 2027.
+5. Compare the price on the page with the **Local price** column. Currency and amount should match what the table printed.
 
-A later run will move when Intrepid or the rate feed moves.
+Australia for the sample departure:
 
-## How an Intrepid price is read
+https://www.intrepidtravel.com/au/uzbekistan/central-asia-five-stans-express-174262#dates-and-prices
 
-The trip page is Nuxt. It loads departures from:
+After the report, the program asks what to do next:
 
 ```text
-GET https://www.intrepidtravel.com/api/product/available-years-months-and-departures
+What next?
+1. Another departure on this same trip
+2. A different trip
+3. Quit
 ```
 
-The product code is required and is not in the URL. It is read from the page. Parameters match the page's own request: `product_code`, `product_id`, `currency_code`, `locale_code`, `start_date`, `end_date`, `order_by=from_date_asc`, `filter_deals=false`, `page_number`, `page_size`, plus previous-season ids when the page has them.
+Type `1`, `2`, or `3`.
 
-Checked 2026-12-08: the API prices by `currency_code`, not by `locale_code`. Asking for AUD with `locale_code=us` returned the Australian amount. Asking for USD with `locale_code=au` returned the US amount. Ireland in EUR matched Europe. `en` in USD matched `us`. This tool still requests each locale in that locale's currency, then deduplicates what came back.
+## Sample session
 
-The caller's IP may cause the CDN to set an `Origin-Country` cookie. The tool does not override that cookie. The price still followed `currency_code`.
+This is the prompted flow, using the 8 December 2026 US departure list. Lines after the colons are what you type.
 
-`end_date` is inclusive. A missing `lowestPrice` (Intrepid does this when availability is 0, even if a room-option amount is still in the JSON) is unavailable. That room amount is not copied into the price column. The raw file keeps it.
+```text
+This compares a trip's published price across regions and converts each price to US dollars.
+You can type quit at any prompt to stop.
+Paste the trip link (or type quit): https://www.intrepidtravel.com/us/uzbekistan/central-asia-five-stans-express-174262
 
-## Links and the headline price
+Upcoming departures for Central Asia: Five Stans Express (KFSS).
+The price next to each date is the United States list price (USD). The full comparison still checks every region.
+1. 2027-05-03 to 2027-05-26 - 9,390 USD
+2. 2027-05-10 to 2027-06-02 - 8,760 USD
+3. 2027-05-17 to 2027-06-09 - 9,030 USD
+4. 2027-05-24 to 2027-06-16 - 8,940 USD
+You can also type a start date (YYYY-MM-DD) or a range (YYYY-MM-DD to YYYY-MM-DD).
+Type a number, a start date, or a range: 2027-05-18
+No departure starts on 2027-05-18.
+Nearby departures:
+3. 2027-05-17 to 2027-06-09 - 9,030 USD
+- 2027-05-21 to 2027-06-13 - price not published
+Type one of those numbers or start dates, or try a different date.
+Type a number, a start date, or a range: 3
+Comparing regions. This takes a moment.
 
-Checked 2026-12-08 on this trip:
+Cheapest for 2027-05-17: Australia at 6,953.47 USD, saving 2,076.53 USD (23.00%) versus the US price of 9,030 USD.
+https://www.intrepidtravel.com/au/uzbekistan/central-asia-five-stans-express-174262#dates-and-prices
 
-- `?startDate=`, `?departureDate=`, and `?departure=` do not change the server-rendered page.
-- `/{locale}/{currency}/...` redirects to `/{locale}/...`.
-- The dates section has `id="dates-and-prices"`. The link scrolls there. It does not select the departure.
+What next?
+1. Another departure on this same trip
+2. A different trip
+3. Quit
+Type 1, 2, or 3: 3
+```
 
-The headline from-price is not the same departure everywhere. On that day the US page said from 8,530 USD on 2027-06-04, Australia said from 9,995 AUD on 2027-08-11, and Switzerland said from 5,850 CHF on 2027-06-09. The notes say so when the tool can see the page.
+The full table, with every region, supplement, deposit, and note, prints between the verdict and "What next?".
 
-Deposit, the pay-in-full window, and whether the deposit is non-refundable come from the trip page, not the departures feed. A face deposit of 400 in several currencies is not the same amount of USD.
+## One-liner for a single run
 
-## FX
+If you already know the link and the date, skip the prompts. This path is the one to use from a script or from an AI agent.
 
-Primary: [open.er-api.com](https://open.er-api.com/v6/latest/USD) with USD as the base (foreign currency per 1 USD). Cross-check: [Frankfurter](https://api.frankfurter.app/latest?from=USD) (ECB). The report records both the source and the timestamp. A cross-check more than 1% away is a warning. The USD column still uses the primary rate. If the primary feed is down, Frankfurter is labeled as the source. If both are down, local prices are kept and USD is left blank.
+Windows PowerShell:
 
-The mid-market rate is not the rate a card issuer will post.
+```powershell
+py -3 -m region_hopper "https://www.intrepidtravel.com/us/uzbekistan/central-asia-five-stans-express-174262" --date 2027-05-17
+```
 
-## Rules
+macOS or Linux:
 
-- Never invent or estimate a price, rate, deposit, or supplement.
-- A failed or hidden price is an unavailable row with the reason.
-- No VPNs, spoofed geolocation, forged country headers, logins, checkout, or captcha bypass.
-- Only the region choices the site publishes.
-- A normal descriptive User-Agent and a pause between requests.
-- Booking and payment URLs are not opened and are not the validation link.
+```bash
+python3 -m region_hopper "https://www.intrepidtravel.com/us/uzbekistan/central-asia-five-stans-express-174262" --date 2027-05-17
+```
 
-## Booking on another region's site
+A date range, without the prompts:
 
-This is not legal advice. A lower published price is not a promise that you can buy it, pay it, or get it back.
+```bash
+python3 -m region_hopper "URL" --from 2027-05-01 --to 2027-05-31
+```
 
-- The operator may limit a regional site to residents of that country. A non-resident booking can be refused or repriced.
-- Your card may be charged in the regional currency. The bank can add a foreign-transaction fee and its own exchange rate on top of the mid-market rate used here.
-- Refunds, chargebacks, and consumer-protection rules follow the seller's region and your card's scheme, which may be weaker or just different from a booking in your home market.
-- Travel insurance bought at home may not cover a trip purchased from a foreign seller, or may treat it as a different contract. Read the policy.
-- Deposits, pay-in-full deadlines, and what is included can differ by region even when the itinerary looks the same. The tool flags differences it can see. It does not see every contract term.
-- Confirm the departure date on the linked page yourself. The from-price at the top of the page is often another date.
+With no `--date` and no `--from` / `--to`, the one-shot command compares the next 5 departures that publish a list price. `--limit 3` changes that count. Sold-out dates with no list price are skipped while it chooses those 5. If you name a date and a region has no list price, that row stays in the table as unavailable.
 
-## Tests
+`--interactive` or `-i` forces the prompts even when you also pass a URL. With no arguments at all, the prompts start on their own.
+
+### `--json` and `--out`
+
+```bash
+python3 -m region_hopper "URL" --date 2027-05-17 --json --out region-hopper-out
+```
+
+- `--json` prints the result as JSON on the screen for the one-shot command. Each row includes `url`. Agents should use this.
+- During the prompted flow, the screen stays in plain text. `--json` still writes `result.json` into the output folder.
+- `--out` is the folder for the files. The default is `region-hopper-out` in the current directory.
+
+Files written every run:
+
+| File | Contents |
+| --- | --- |
+| `report.md` | Verdict and table. |
+| `report.csv` | The same rows for a spreadsheet. |
+| `result.json` | `verdicts`, `rows` (each has `url`), `fx` (source, timestamp, rates), and `markdown`. |
+| `raw/departures-<locale>.json` | The departures response, unchanged. |
+| `raw/page-<locale>.json` | Deposit, headline from-price, and a fingerprint of the inclusions. |
+| `raw/fx-primary.json` | The open.er-api.com response. |
+| `raw/fx-crosscheck.json` | The Frankfurter response. |
+
+## Troubleshooting
+
+**"That link isn't a trip page this tool can read."**
+The address is not an Intrepid trip URL. Open the trip page and copy the address again. It should contain a region code such as `/us/` or `/au/`, and it should end with the trip name and a number.
+
+**"I couldn't load that trip."**
+The site did not return a readable trip page, or the network failed. Check that the page opens in your browser, then try the link again. The raw error is included in the message. One failed attempt does not invent a price.
+
+**"That trip has no upcoming departures in the dates I could load."**
+Intrepid did not publish upcoming departures for that trip in the window that was requested. Try another trip, or run again later.
+
+**One region says unavailable, and the others have prices.**
+That region failed to load, or it hid the list price. The note says why. The other rows are the prices those sites did publish. A sold-out date often has no list price even when a room amount is still buried in the saved JSON. The table does not copy that buried amount into the price column. You can see it in `raw/departures-<locale>.json`.
+
+**USD is blank, or the program says rates could not be loaded.**
+Both exchange-rate sites failed. Local prices are still saved. USD is left blank rather than estimated. Run the same command again when the network is back.
+
+**`region-hopper` is not recognized.**
+Use `py -3 -m region_hopper` on Windows or `python3 -m region_hopper` on macOS and Linux, from the project folder, after `pip install -e .`. Close and reopen the terminal if you just installed it.
+
+**The "from" price on the website does not match the table.**
+You are looking at a different date. The notes name the headline date. Select the departure in the **Departure** column, then compare.
+
+## Caveats
+
+This is not legal advice.
+
+- No VPN is required. The tool uses the region choices Intrepid publishes. It does not pretend to be in another country.
+- Prices change. The sample numbers are from 8 December 2026. Run the tool again before you book.
+- The USD amount is a mid-market conversion. A card issuer can use a different rate and can add a foreign-transaction fee. The amount on your statement can be higher than the USD column.
+- A lower price on another region's site is not a promise that you can buy it. The operator may sell that site only to residents, or may reprice a booking. Refunds, chargebacks, and consumer-protection rules follow that seller's region and your card.
+- Travel insurance bought at home may treat a booking from a foreign site as a different contract. Read the policy.
+- Deposits, what is included, and the pay-in-full deadline can differ by region. The notes flag differences the pages actually published. They do not list every contract term.
+- Confirm the departure on the regional link yourself. The link opens the dates section and leaves the date for you to select.
+
+## If you are changing the code
+
+Agents should follow [AGENTS.md](AGENTS.md).
 
 ```bash
 pytest
 ```
 
-Offline tests use fixtures captured 2026-12-08 under `tests/fixtures/`. The live smoke test is skipped unless you set `REGION_HOPPER_LIVE=1`.
+Offline tests use fixtures captured on 8 December 2026 in `tests/fixtures/`. The live smoke test runs only when `REGION_HOPPER_LIVE=1`.
 
-## Another operator
-
-Adapters live in `region_hopper/adapters/`. Implement `matches` and `fetch`, register the adapter, and keep the rules above. G Adventures, Exodus, and other operators are not implemented.
-
-Agents should follow [AGENTS.md](AGENTS.md).
+Another tour operator would be a new adapter in `region_hopper/adapters/`. G Adventures and Exodus are not implemented.
