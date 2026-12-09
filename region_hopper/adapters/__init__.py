@@ -1,8 +1,9 @@
 """Operator adapters. Add one line to ADAPTERS per operator."""
 
+from region_hopper.adapters.exodus import ExodusAdapter
 from region_hopper.adapters.intrepid import IntrepidAdapter
 
-ADAPTERS = (IntrepidAdapter(),)
+ADAPTERS = (IntrepidAdapter(), ExodusAdapter())
 
 
 def adapter_for(url: str):
