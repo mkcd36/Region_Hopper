@@ -8,11 +8,15 @@ This file is the method and the rules for any model driving Region Hopper. `.cur
 
 ```bash
 pip install -e ".[dev]"
+region-hopper
+region-hopper --interactive
 region-hopper "https://www.intrepidtravel.com/us/uzbekistan/central-asia-five-stans-express-174262" --date 2027-05-17
 region-hopper "URL" --from 2027-05-01 --to 2027-05-31 --json --out region-hopper-out
 ```
 
-No date: the next 5 departures that publish a list price (sold-out dates with no `lowestPrice` are skipped). `--limit` changes that count.
+No arguments, or `-i` / `--interactive`, asks for a trip URL and then a departure. The menu is the source locale's published departures (start, end, list price). Accept a list number, `YYYY-MM-DD`, or `YYYY-MM-DD to YYYY-MM-DD`. A date that is not a departure start is not compared; the prompt shows the nearest published departures and waits. After the report, ask whether to compare another date, another trip, or quit. Do not invent a row for a date the feed did not return.
+
+A URL without `-i` is the old one-shot path. No date on that path: the next 5 departures that publish a list price (sold-out dates with no `lowestPrice` are skipped). `--limit` changes that count. `--json` during prompts still writes `result.json` and prints the markdown report on screen.
 
 `--json` prints `result.json` to stdout. Files always land in `--out` (default `region-hopper-out/`):
 

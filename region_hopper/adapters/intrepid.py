@@ -104,6 +104,29 @@ class TripRef:
     currency_segment: str | None
 
 
+@dataclass(frozen=True)
+class ListedDeparture:
+    """One published departure on the site the user opened. Prices are that site's currency."""
+
+    start_date: str
+    end_date: str | None
+    list_price: Decimal | None
+    sale_price: Decimal | None
+    currency: str | None
+    status: str
+
+
+@dataclass(frozen=True)
+class DeparturePreview:
+    product_name: str | None
+    product_code: str
+    product_id: int
+    locale: str
+    locale_name: str
+    currency: str
+    departures: list[ListedDeparture]
+
+
 class IntrepidAdapter:
     name = "intrepid"
 
@@ -255,6 +278,65 @@ def parse_trip_url(url: str) -> TripRef:
 
 def regional_url(locale: str, slug: str) -> str:
     return f"{HOST}/{locale}/{slug}#{DATES_ANCHOR}"
+
+
+def departures_from_payload(payload: dict | None) -> list[ListedDeparture]:
+    """List departures exactly as the payload publishes them. Missing list prices stay missing."""
+    if not isinstance(payload, dict):
+        return []
+    raw = payload.get("departures")
+    if not isinstance(raw, dict):
+        return []
+    listed: list[ListedDeparture] = []
+    for day in sorted(raw):
+        parsed = parse_departure(raw[day], fallback_date=day)
+        listed.append(
+            ListedDeparture(
+                start_date=parsed["start_date"],
+                end_date=parsed.get("end_date"),
+                list_price=parsed.get("list_price"),
+                sale_price=parsed.get("sale_price"),
+                currency=parsed.get("currency"),
+                status=parsed["status"],
+            )
+        )
+    return listed
+
+
+def preview_departures(url: str, client: PoliteClient, *, page_cap: int = 4) -> DeparturePreview:
+    """Load the source page and that locale's upcoming departures. Does not fetch other regions."""
+    ref = parse_trip_url(url)
+    facts, page_error = _load_page(client, ref.locale, ref.slug)
+    if facts.product_code is None:
+        detail = facts.error or page_error or "product code missing"
+        raise IntrepidError(
+            f"could not read the trip from {regional_url(ref.locale, ref.slug)} ({detail})."
+        )
+    payload, error = _load_departures(
+        client,
+        product_code=facts.product_code,
+        product_id=ref.product_id,
+        facts=facts,
+        locale=ref.locale,
+        currency=LOCALE_BY_CODE[ref.locale].currency,
+        start=_today(),
+        end=None,
+        page_cap=page_cap,
+    )
+    if error and not payload:
+        raise IntrepidError(error)
+    today = _today()
+    departures = [item for item in departures_from_payload(payload) if item.start_date >= today]
+    spec = LOCALE_BY_CODE[ref.locale]
+    return DeparturePreview(
+        product_name=facts.product_name,
+        product_code=facts.product_code,
+        product_id=ref.product_id,
+        locale=ref.locale,
+        locale_name=spec.name,
+        currency=spec.currency,
+        departures=departures,
+    )
 
 
 def select_upcoming(payload: dict, *, start: str | None, end: str | None, limit: int) -> list[str]:
