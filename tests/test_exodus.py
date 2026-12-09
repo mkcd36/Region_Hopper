@@ -365,3 +365,87 @@ def test_comparison_over_fixtures_picks_the_cheapest_region_in_usd(fixtures):
     ]
     assert comparison.operator == "exodus"
     assert comparison.deep_link == result.deep_link_note
+
+
+def _first_row_html(page: str) -> str:
+    start = page.index("<li")
+    return page[start : page.index("</li>", start) + len("</li>")]
+
+
+def test_redirect_adding_a_query_string_is_still_the_same_trip(fixtures):
+    canonical = f"https://www.exodustravels.com/nz/trips/{PATH}?lang=en#top"
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        if request.url.params.get("lang"):
+            return httpx.Response(200, text=html(fixtures, "nz"))
+        return httpx.Response(302, headers={"location": canonical})
+
+    result = ExodusAdapter().fetch(US_URL, DateQuery(dates=[DAY]), make_client(fixtures, overrides={"nz": respond}))
+    nz = next(quote for quote in result.quotes if quote.locale == "nz")
+    assert nz.status == "ok", nz.reason
+    assert nz.payable == Decimal(3440)
+    assert nz.url == f"https://www.exodustravels.com/nz/trips/{PATH}?lang=en#dates-prices"
+
+
+def test_duplicate_start_dates(fixtures):
+    page = html(fixtures, "us")
+    first = _first_row_html(page)
+    sold_out = first.replace('data-availability="true"', 'data-availability="false"')
+    assert sold_out != first
+    other = first.replace('data-price="5335"', 'data-price="5000"')
+    assert other != first
+    # An unavailable copy listed first must not hide the priced row.
+    prefers_priced = page.replace(first, sold_out + "\n" + first, 1)
+    # Two priced rows with the same numbers are one departure.
+    same = page.replace(first, first + "\n" + first, 1)
+    # Two priced rows with different prices are ambiguous.
+    ambiguous = page.replace(first, first + "\n" + other, 1)
+
+    def run(text: str):
+        client = make_client(fixtures, overrides={"us": lambda request: httpx.Response(200, text=text)})
+        result = ExodusAdapter().fetch(US_URL, DateQuery(dates=[DAY]), client)
+        return next(quote for quote in result.quotes if quote.locale == "us")
+
+    assert run(prefers_priced).payable == Decimal(5335)
+    assert run(same).payable == Decimal(5335)
+    quote = run(ambiguous)
+    assert quote.status == "unavailable"
+    assert quote.reason == f"two departures on {DAY} with different prices"
+    assert quote.list_price is None and quote.sale_price is None
+
+    rows = parse_trip_html(same).rows
+    assert [row.start_date for row in rows].count(DAY) == 2
+    assert select_upcoming(rows, start=None, end=None, limit=3) == [DAY, "2027-02-07", "2027-07-12"]
+
+
+@pytest.mark.parametrize("limit", [0, -1])
+def test_select_upcoming_with_no_limit_returns_nothing(fixtures, limit):
+    rows = parse_trip_html(html(fixtures, "us")).rows
+    assert select_upcoming(rows, start=None, end=None, limit=limit) == []
+    assert select_upcoming(rows, start=None, end=None, limit=1) == [DAY]
+
+
+def test_spreadsheet_links_each_site_to_its_own_url(fixtures, tmp_path):
+    from openpyxl import load_workbook
+
+    from region_hopper.xlsx import COL, write_xlsx
+
+    result = ExodusAdapter().fetch(US_URL, DateQuery(dates=[DAY]), make_client(fixtures))
+    path = tmp_path / "exodus.xlsx"
+    write_xlsx(build_comparison(result, FX), path)
+    sheet = load_workbook(path)["Comparison"]
+    links = {}
+    for row in sheet.iter_rows():
+        region = row[COL["Region"] - 1]
+        site = row[COL["Regional site"] - 1]
+        if site.hyperlink is not None:
+            links[region.value] = site.hyperlink.target
+    tail = f"/trips/{PATH}#dates-prices"
+    assert links == {
+        "United States": f"https://www.exodustravels.com/us{tail}",
+        "Rest of world": f"https://www.exodustravels.com{tail}",
+        "United Kingdom": f"https://www.exodus.co.uk{tail}",
+        "Australia": f"https://www.exodustravels.com/au{tail}",
+        "New Zealand": f"https://www.exodustravels.com/nz{tail}",
+        "Canada": f"https://www.exodustravels.com/ca{tail}",
+    }

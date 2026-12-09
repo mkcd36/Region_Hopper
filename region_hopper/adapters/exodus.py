@@ -134,6 +134,9 @@ class Row:
     flights: str | None  # "excluded", "included", or None when the row does not say
     text: str
 
+    def list_price_key(self) -> tuple:
+        return (self.price, self.old_price if self.has_offer else None, self.currency)
+
 
 @dataclass
 class PageFacts:
@@ -267,17 +270,19 @@ def regional_url(locale: str, path: str) -> str:
 
 
 def select_upcoming(rows: list[Row], *, start: str | None, end: str | None, limit: int) -> list[str]:
-    """Next priced departures. Rows with no published price or no availability are skipped."""
+    """Next priced departures, one entry per start date. Unpriced or unavailable rows are skipped."""
     chosen: list[str] = []
+    if limit <= 0:
+        return chosen
     for row in sorted(rows, key=lambda item: item.start_date):
         if start and row.start_date < start:
             continue
         if end and row.start_date > end:
             continue
-        if _priced(row):
+        if _priced(row) and row.start_date not in chosen:
             chosen.append(row.start_date)
-        if len(chosen) >= limit:
-            break
+            if len(chosen) >= limit:
+                break
     return chosen
 
 
@@ -293,7 +298,17 @@ def quote_for(*, spec: LocaleSpec, ref: TripRef, departure: str, facts: PageFact
         url = regional_url(spec.code, ref.path)
         return LocalQuote(currency=spec.currency, url=url, status="unavailable", reason=facts.error, **base)
     url = _row_url(facts, spec.code, ref.path)
-    row = next((item for item in facts.rows if item.start_date == departure), None)
+    same_day = [item for item in facts.rows if item.start_date == departure]
+    priced_rows = [item for item in same_day if _priced(item)]
+    row = priced_rows[0] if priced_rows else (same_day[0] if same_day else None)
+    if len({(item.list_price_key()) for item in priced_rows}) > 1:
+        return LocalQuote(
+            currency=priced_rows[0].currency or spec.currency,
+            url=url,
+            status="unavailable",
+            reason=f"two departures on {departure} with different prices",
+            **base,
+        )
     if row is None:
         return LocalQuote(
             currency=spec.currency,
@@ -390,7 +405,7 @@ def _load_page(client: PoliteClient, locale: str, path: str, code: str) -> PageF
             final_url=final,
             error=f"trip page redirected away from the {locale} site to {final}; not compared",
         )
-    if not final.rstrip("/").lower().endswith("/" + code.lower()):
+    if not urlsplit(final).path.rstrip("/").lower().endswith("/" + code.lower()):
         return PageFacts(
             final_url=final,
             error=f"trip page redirected to a different trip ({final}); not compared",
