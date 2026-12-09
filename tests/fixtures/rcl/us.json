@@ -1,0 +1,242 @@
+{
+  "data": {
+    "cruiseSearch": {
+      "results": {
+        "total": 1,
+        "cruises": [
+          {
+            "id": "SR04SAN-3051025153",
+            "productViewLink": "itinerary/4-night-catalina-ensenada-cruise-from-san-diego-on-serenade-SR04X058?sailDate=2027-02-07&packageCode=SR04X058&groupId=SR04SAN-3051025153&country=USA",
+            "masterSailing": {
+              "itinerary": {
+                "code": "SR04X058",
+                "name": "Catalina & Ensenada Cruise",
+                "sailingNights": 4,
+                "totalNights": 4,
+                "ship": {
+                  "code": "SR",
+                  "name": "Serenade of the Seas"
+                }
+              }
+            },
+            "sailings": [
+              {
+                "id": "SR04X059_2027-02-07",
+                "itinerary": {
+                  "code": "SR04X059"
+                },
+                "sailDate": "2027-02-07",
+                "startDate": "2027-02-07",
+                "endDate": "2027-02-11",
+                "taxesAndFees": {
+                  "value": 175.76
+                },
+                "taxesAndFeesIncluded": true,
+                "stateroomClassPricing": [
+                  {
+                    "price": {
+                      "value": 198.76,
+                      "currency": {
+                        "code": "USD"
+                      }
+                    },
+                    "stateroomClass": {
+                      "id": "INTERIOR",
+                      "content": {
+                        "code": "I"
+                      }
+                    }
+                  },
+                  {
+                    "price": {
+                      "value": 228.76,
+                      "currency": {
+                        "code": "USD"
+                      }
+                    },
+                    "stateroomClass": {
+                      "id": "OUTSIDE",
+                      "content": {
+                        "code": "O"
+                      }
+                    }
+                  },
+                  {
+                    "price": {
+                      "value": 318.76,
+                      "currency": {
+                        "code": "USD"
+                      }
+                    },
+                    "stateroomClass": {
+                      "id": "BALCONY",
+                      "content": {
+                        "code": "B"
+                      }
+                    }
+                  },
+                  {
+                    "price": {
+                      "value": 781.76,
+                      "currency": {
+                        "code": "USD"
+                      }
+                    },
+                    "stateroomClass": {
+                      "id": "DELUXE",
+                      "content": {
+                        "code": "D"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "SR04X058_2027-02-14",
+                "itinerary": {
+                  "code": "SR04X058"
+                },
+                "sailDate": "2027-02-14",
+                "startDate": "2027-02-14",
+                "endDate": "2027-02-18",
+                "taxesAndFees": {
+                  "value": 176.28
+                },
+                "taxesAndFeesIncluded": true,
+                "stateroomClassPricing": [
+                  {
+                    "price": {
+                      "value": 304.78,
+                      "currency": {
+                        "code": "USD"
+                      }
+                    },
+                    "stateroomClass": {
+                      "id": "INTERIOR",
+                      "content": {
+                        "code": "I"
+                      }
+                    }
+                  },
+                  {
+                    "price": {
+                      "value": 348.78,
+                      "currency": {
+                        "code": "USD"
+                      }
+                    },
+                    "stateroomClass": {
+                      "id": "OUTSIDE",
+                      "content": {
+                        "code": "O"
+                      }
+                    }
+                  },
+                  {
+                    "price": {
+                      "value": 499.78,
+                      "currency": {
+                        "code": "USD"
+                      }
+                    },
+                    "stateroomClass": {
+                      "id": "BALCONY",
+                      "content": {
+                        "code": "B"
+                      }
+                    }
+                  },
+                  {
+                    "price": {
+                      "value": 910.78,
+                      "currency": {
+                        "code": "USD"
+                      }
+                    },
+                    "stateroomClass": {
+                      "id": "DELUXE",
+                      "content": {
+                        "code": "D"
+                      }
+                    }
+                  }
+                ]
+              },
+              {
+                "id": "SR04X060_2027-03-07",
+                "itinerary": {
+                  "code": "SR04X060"
+                },
+                "sailDate": "2027-03-07",
+                "startDate": "2027-03-07",
+                "endDate": "2027-03-11",
+                "taxesAndFees": {
+                  "value": 175.76
+                },
+                "taxesAndFeesIncluded": true,
+                "stateroomClassPricing": [
+                  {
+                    "price": {
+                      "value": 298.76,
+                      "currency": {
+                        "code": "USD"
+                      }
+                    },
+                    "stateroomClass": {
+                      "id": "INTERIOR",
+                      "content": {
+                        "code": "I"
+                      }
+                    }
+                  },
+                  {
+                    "price": {
+                      "value": 309.26,
+                      "currency": {
+                        "code": "USD"
+                      }
+                    },
+                    "stateroomClass": {
+                      "id": "OUTSIDE",
+                      "content": {
+                        "code": "O"
+                      }
+                    }
+                  },
+                  {
+                    "price": {
+                      "value": 353.76,
+                      "currency": {
+                        "code": "USD"
+                      }
+                    },
+                    "stateroomClass": {
+                      "id": "BALCONY",
+                      "content": {
+                        "code": "B"
+                      }
+                    }
+                  },
+                  {
+                    "price": {
+                      "value": 824.76,
+                      "currency": {
+                        "code": "USD"
+                      }
+                    },
+                    "stateroomClass": {
+                      "id": "DELUXE",
+                      "content": {
+                        "code": "D"
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

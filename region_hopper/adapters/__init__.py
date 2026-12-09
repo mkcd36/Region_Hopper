@@ -2,8 +2,9 @@
 
 from region_hopper.adapters.exodus import ExodusAdapter
 from region_hopper.adapters.intrepid import IntrepidAdapter
+from region_hopper.adapters.rcl import RclAdapter
 
-ADAPTERS = (IntrepidAdapter(), ExodusAdapter())
+ADAPTERS = (IntrepidAdapter(), ExodusAdapter(), RclAdapter())
 
 
 def adapter_for(url: str):
