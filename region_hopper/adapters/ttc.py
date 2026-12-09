@@ -58,7 +58,7 @@ import json
 import re
 from dataclasses import dataclass
 from datetime import date
-from decimal import Decimal, InvalidOperation
+from decimal import Decimal
 
 from region_hopper.adapters.base import (
     AdapterError,
@@ -96,11 +96,15 @@ SITE_LOCALE = {
 }
 CODE_BY_SITE_LOCALE = {value: key for key, value in SITE_LOCALE.items()}
 
-# Statuses (lower case, underscores as spaces) where the page lists an amount but the
-# departure cannot be booked. "unavailable" is listed because "available" is a substring of it.
-_CLOSED_WORDS = ("closed", "sold", "full", "cancel", "unavailable", "waitlist")
+# Statuses (lower case, "_" and "-" as spaces) where the page lists an amount but the
+# departure cannot be booked. Whole words and phrases only: "Fully Guaranteed" is open.
+_CLOSED_RE = re.compile(
+    r"\b(?:closed|cancell?ed|unavailable|not available|sold|sold ?out|full|wait ?list(?:ed)?)\b"
+)
 
-_PUSH_RE = re.compile(r'self\.__next_f\.push\(\[1,"((?:[^"\\]+|\\.)*)"\]\)')
+# The chunk body is unrolled (normal*(special normal*)*) so an unterminated chunk fails in
+# linear time instead of backtracking through nested quantifiers.
+_PUSH_RE = re.compile(r'self\.__next_f\.push\(\[1,"([^"\\]*(?:\\.[^"\\]*)*)"\]\)')
 _DEPARTURES_RE = re.compile(r'"totalDepartures":(\d+),"departures":\[')
 _LD_RE = re.compile(r'<script[^>]*\bid="tour-product-schema"[^>]*>(.*?)</script>', re.S)
 _DAY_RE = re.compile(r"^\d{4}-\d{2}-\d{2}")
@@ -223,7 +227,9 @@ def parse_page(html: str, brand: Brand) -> PageData:
                 tour_id = parsed.tour_id
             if name is None and isinstance(item.get("title"), str):
                 name = item["title"]
-    departures = {day: _choose(items) for day, items in pick.items()}
+    # The page's product is the first tour id in the table. A date whose blocks name another
+    # tour id, or several, mixes variants, so it is not priced.
+    departures = {day: _choose_for_tour(items, tour_id) for day, items in pick.items()}
     return PageData(
         product_name=name,
         currency=currency,
@@ -245,8 +251,15 @@ def _product_facts(html: str) -> tuple[str | None, str | None]:
         return None, None
     name = data.get("name") if isinstance(data.get("name"), str) else None
     offers = data.get("offers")
-    currency = offers.get("priceCurrency") if isinstance(offers, dict) else None
-    return name, currency.upper() if isinstance(currency, str) and currency else None
+    offers = offers if isinstance(offers, list) else [offers]
+    found = {
+        offer["priceCurrency"].strip().upper()
+        for offer in offers
+        if isinstance(offer, dict) and isinstance(offer.get("priceCurrency"), str)
+    }
+    found.discard("")
+    # Offers that disagree on the currency leave it unpublished rather than picking one.
+    return name, found.pop() if len(found) == 1 else None
 
 
 def _departure_candidates(item: dict, brand: Brand) -> list[PageDeparture]:
@@ -285,7 +298,7 @@ def _departure_candidates(item: dict, brand: Brand) -> list[PageDeparture]:
                 PageDeparture(start, end, "unavailable", reason, None, None, tour_id, option_id, brand.base_room, duration)
             )
             continue
-        old = _display_amount(block.get("priceOld"))
+        old = _display_amount(block.get("priceOld"), price=block.get("price"), payable=payable)
         if old is not None and old > payable:
             list_price, sale_price = old, payable
         else:
@@ -295,6 +308,20 @@ def _departure_candidates(item: dict, brand: Brand) -> list[PageDeparture]:
         reason = closed or f"no {brand.base_room_label} price published for this departure"
         out.append(PageDeparture(start_fallback, end, "unavailable", reason, None, None, None, None, None, duration))
     return out
+
+
+def _choose_for_tour(items: list[PageDeparture], tour_id: int | None) -> PageDeparture:
+    ids = sorted({item.tour_id for item in items if item.tour_id is not None})
+    if len(ids) > 1 or (ids and tour_id is not None and ids != [tour_id]):
+        if len(ids) > 1:
+            reason = f"this date lists more than one tour id ({', '.join(map(str, ids))}); not compared"
+        else:
+            reason = f"this date is listed under tour id {ids[0]}, not this page's tour id {tour_id}; not compared"
+        first = items[0]
+        return PageDeparture(
+            first.start_date, first.end_date, "unavailable", reason, None, None, None, None, None, first.duration_days
+        )
+    return _choose(items)
 
 
 def _choose(items: list[PageDeparture]) -> PageDeparture:
@@ -309,8 +336,8 @@ def _closed_reason(item: dict) -> str | None:
     for key in ("availability", "status"):
         value = item.get(key)
         if isinstance(value, str):
-            lowered = value.lower().replace("_", " ")
-            if any(word in lowered for word in _CLOSED_WORDS):
+            lowered = re.sub(r"[_-]+", " ", value.lower())
+            if _CLOSED_RE.search(lowered):
                 return f"departure is {value.lower()} on this site; the page publishes no bookable price"
     return None
 
@@ -322,17 +349,69 @@ def _amount(value: object) -> Decimal | None:
     return amount if amount > 0 else None
 
 
-def _display_amount(value: object) -> Decimal | None:
-    """Read ``priceOld`` display text such as ``"$$3,485"``. Unreadable text is None, never a guess."""
-    if not isinstance(value, str):
+_NUMBER_TOKEN_RE = re.compile(r"\d+(?:[ .,]\d+)*")
+_GROUP_RE = re.compile(r"\d{1,3}(?:G\d{3})*")
+# (grouping separator, decimal separator). Spaces always group.
+_CONVENTIONS = ((",", "."), (".", ","))
+
+
+def _read_number(token: str, grouping: str, decimal: str) -> Decimal | None:
+    """Read digits with the given separator roles, or None when the text does not fit them.
+    The decimal part is one or two digits; groups are three digits."""
+    text = token.replace(" ", "")
+    whole, sep, fraction = text.partition(decimal)
+    if sep and not re.fullmatch(r"\d{1,2}", fraction):
         return None
-    cleaned = re.sub(r"[^\d.,]", "", value).replace(",", "")
-    if not cleaned or cleaned.count(".") > 1:
+    if grouping in whole:
+        if not _GROUP_RE.fullmatch(whole.replace(grouping, "G")):
+            return None
+        whole = whole.replace(grouping, "")
+    if not whole.isdigit():
         return None
-    try:
-        return Decimal(cleaned)
-    except InvalidOperation:
+    return Decimal(f"{whole}.{fraction}" if sep else whole)
+
+
+def _single_token(text: object) -> str | None:
+    if not isinstance(text, str):
         return None
+    tokens = _NUMBER_TOKEN_RE.findall(re.sub(r"[  ']", " ", text))
+    return tokens[0] if len(tokens) == 1 else None
+
+
+def _page_convention(price: object, payable: Decimal | None) -> tuple[str, str] | None:
+    """The separator roles this page uses, read from the payable amount's own display text:
+    the one convention under which ``price`` reproduces ``priceNumeric``. None when unclear."""
+    token = _single_token(price)
+    if token is None or payable is None:
+        return None
+    fits = [conv for conv in _CONVENTIONS if _read_number(token, *conv) == payable]
+    return fits[0] if len(fits) == 1 else None
+
+
+def _display_amount(value: object, *, price: object = None, payable: Decimal | None = None) -> Decimal | None:
+    """Read ``priceOld`` display text such as ``"$$3,485"`` or ``"R 87 100,00"``.
+
+    The page's own format (from ``price`` against ``payable``) settles the separators when it
+    can. Without it the text must be unambiguous: a comma before exactly three digits is
+    taken as a thousands separator (the sites format as en-US), a single dot before exactly
+    three digits (``"€3.485"``) could be thousands or decimals, so it is None. Anything else
+    unreadable is None. A list price is never guessed.
+    """
+    token = _single_token(value)
+    if token is None:
+        return None
+    convention = _page_convention(price, payable)
+    if convention is not None:
+        return _read_number(token, *convention)
+    en = _read_number(token, *_CONVENTIONS[0])
+    eu = _read_number(token, *_CONVENTIONS[1])
+    if en is not None and eu is not None:
+        return en if en == eu else None
+    if en is not None:
+        return en
+    if eu is not None and not re.fullmatch(r"\d{1,3}\.\d{3}", token.replace(" ", "")):
+        return eu
+    return None
 
 
 def select_upcoming(
@@ -340,6 +419,8 @@ def select_upcoming(
 ) -> list[str]:
     """Next priced departures on the source page. Closed or unpriced dates are skipped."""
     chosen: list[str] = []
+    if limit <= 0:
+        return chosen
     for day in sorted(departures):
         if start and day < start:
             continue
@@ -366,6 +447,14 @@ def listed_departures(page: PageData) -> list[ListedDeparture]:
     ]
 
 
+def listing_scope(page: PageData) -> str:
+    """How much of the trip the page lists, e.g. ``"4 of 220 departures"``."""
+    count = len(page.departures or {})
+    if page.total is not None and page.total > count:
+        return f"{count} of {page.total} departures"
+    return f"{count} departures"
+
+
 def quote_for(
     *,
     brand: Brand,
@@ -381,32 +470,32 @@ def quote_for(
         url=trip_url(brand, spec.code, slug),
         start_date=departure,
     )
-    currency = (page.currency if page and page.currency else None) or spec.currency
     if region_error or page is None or page.departures is None:
+        # Nothing was read from the page, so the locale's listed currency is only a label.
         return LocalQuote(
             status="unavailable",
             reason=region_error or (page.error if page else None) or "no trip page",
-            currency=currency,
+            currency=spec.currency,
             end_date=None,
             **base,
         )
+    if not page.currency:
+        # No fallback to the locale's expected currency: an amount without a published
+        # currency cannot be converted honestly.
+        return LocalQuote(status="unavailable", reason="currency not published", currency="", end_date=None, **base)
     found = page.departures.get(departure)
     if found is None:
-        count = len(page.departures)
-        scope = (
-            f"{count} of {page.total} departures" if page.total is not None and page.total > count else f"{count} departures"
-        )
         return LocalQuote(
             status="unavailable",
-            reason=f"departure {departure} is not among the {scope} this region's page lists",
-            currency=currency,
+            reason=f"departure {departure} is not among the {listing_scope(page)} this region's page lists",
+            currency=page.currency,
             end_date=None,
             **base,
         )
     return LocalQuote(
         status=found.status,
         reason=found.reason,
-        currency=currency,
+        currency=page.currency,
         end_date=found.end_date,
         list_price=found.list_price,
         sale_price=found.sale_price,
@@ -439,15 +528,21 @@ class TtcAdapter:
             raise TtcError(f"could not read {trip_url(self.brand, ref.locale, ref.slug)} ({page.error})")
         if page.tour_id is None:
             raise TtcError(f"could not read the {self.brand.display} product id from {ref.source_url}")
+        if not page.currency:
+            raise TtcError(f"currency not published on {trip_url(self.brand, ref.locale, ref.slug)}; no prices shown")
         today = _today()
         spec = LOCALE_BY_CODE[ref.locale]
+        name = page.product_name
+        if page.total is not None and page.total > len(page.departures):
+            # Say how much of the trip the menu shows (e.g. 10 of 220 on Trafalgar).
+            name = f"{name or ref.slug} (this region's page lists {listing_scope(page)})"
         return DeparturePreview(
-            product_name=page.product_name,
+            product_name=name,
             product_code=ref.slug,
             product_id=page.tour_id,
             locale=ref.locale,
             locale_name=spec.name,
-            currency=page.currency or spec.currency,
+            currency=page.currency,
             departures=[item for item in listed_departures(page) if item.start_date >= today],
         )
 
@@ -473,7 +568,7 @@ class TtcAdapter:
                 window = f"from {start}" + (f" to {query.end}" if query.end else "")
                 raise TtcError(
                     f"no priced departure {window} on the {ref.locale} page "
-                    f"({len(source.departures)} listed). No prices reported."
+                    f"({listing_scope(source)} listed). No prices reported."
                 )
 
         pages: dict[str, PageData] = {ref.locale: source}
@@ -541,10 +636,12 @@ class TtcAdapter:
             return PageData(error=f"trip page request failed: {exc}")
         if response.status_code >= 400:
             return PageData(error=f"trip page HTTP {response.status_code} ({url})")
-        landed = response.url.path.lower()
-        if not landed.startswith(f"/{SITE_LOCALE[locale]}/"):
-            # A redirect to another region would show that region's price under this one's name.
-            return PageData(error=f"trip page redirected to {response.url}, so {locale} was not read")
+        expected = f"/{SITE_LOCALE[locale]}/tours/{slug}"
+        if response.url.path.lower().rstrip("/") != expected:
+            # A redirect to another region or trip would show that page's price under this one's name.
+            return PageData(
+                error=f"trip page redirected to {response.url} instead of {url}, so {locale} was not read"
+            )
         return parse_page(response.text, self.brand)
 
 

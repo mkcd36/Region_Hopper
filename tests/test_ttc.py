@@ -2,6 +2,8 @@
 tests/fixtures/ttc, or small synthetic pages built here. Nothing touches the network."""
 
 import json
+import subprocess
+import sys
 from decimal import Decimal
 
 import httpx
@@ -74,7 +76,7 @@ def _site(brand, fixtures, *, missing=(), redirect=None, seen=None):
         code = by_site[site]
         if code in missing:
             return httpx.Response(404, text="not found")
-        if redirect and code in redirect:
+        if redirect and code in redirect and parts[2] in ("european-discovery", "best-of-italy"):
             return httpx.Response(301, headers={"location": redirect[code]})
         return httpx.Response(200, text=_fixture_html(fixtures, brand.name, code))
 
@@ -438,7 +440,7 @@ def test_fetch_explicit_dates_are_sorted_and_each_gets_every_region(fixtures):
 
 def test_fetch_with_no_priced_departure_in_the_window_stops(fixtures):
     client = _site(CONTIKI, fixtures)
-    with pytest.raises(AdapterError, match="no priced departure"):
+    with pytest.raises(AdapterError, match=r"no priced departure.*5 of 27 departures"):
         CONTIKI_ADAPTER.fetch(CONTIKI_URL, DateQuery(start="2028-01-01"), client)
 
 
@@ -446,8 +448,9 @@ def test_preview_lists_the_source_sites_departures(fixtures, monkeypatch):
     monkeypatch.setattr(ttc, "_today", lambda: "2027-06-01")
     client = _site(CONTIKI, fixtures)
     preview = CONTIKI_ADAPTER.preview(CONTIKI_URL, client)
+    # The trimmed fixture lists 5 of the 27 departures the real page had.
     assert (preview.product_name, preview.product_code, preview.product_id) == (
-        "European Discovery", "european-discovery", 19
+        "European Discovery (this region's page lists 5 of 27 departures)", "european-discovery", 19
     )
     assert (preview.locale, preview.locale_name, preview.currency) == ("us", "United States", "USD")
     assert [(item.start_date, item.end_date, item.list_price) for item in preview.departures] == [
@@ -519,18 +522,179 @@ def test_trafalgar_comparison_and_an_unavailable_region_is_not_ranked(fixtures):
     assert comparison.operator == "trafalgar"
 
 
+# --- review fixes ------------------------------------------------------------------
+
+
+def test_unterminated_chunk_does_not_hang_the_chunk_regex():
+    # Run in a child process: a runaway regex holds the GIL, so a thread could not time it out.
+    code = (
+        "import time\n"
+        "from region_hopper.adapters.ttc import join_rsc_chunks\n"
+        "html = 'self.__next_f.push([1,\"' + 'a' * 40 + '\\\\'\n"
+        "start = time.monotonic()\n"
+        "result = join_rsc_chunks(html)\n"
+        "print(repr(result), time.monotonic() - start)\n"
+    )
+    done = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=10)
+    assert done.returncode == 0, done.stderr
+    result, elapsed = done.stdout.rsplit(" ", 1)
+    assert result == "''"
+    assert float(elapsed) < 1
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("$$3,485", Decimal(3485)),
+        ("$3,485.50", Decimal("3485.50")),
+        ("R 87 100,00", Decimal("87100.00")),
+        ("R87 100", Decimal(87100)),
+        ("€1.234,56", Decimal("1234.56")),
+        ("1.234.567", Decimal(1234567)),
+        ("£1,234,567", Decimal(1234567)),
+        ("12,50", Decimal("12.50")),
+        ("2495", Decimal(2495)),
+        ("€3.485", None),  # one dot and three digits: thousands or decimals, so no price
+        ("3,48,5", None),
+        ("1,23,456", None),
+        ("from $3,485 to $4,000", None),
+        ("TBC", None),
+        ("", None),
+        (None, None),
+    ],
+)
+def test_display_amount_reads_only_unambiguous_text(text, expected):
+    assert ttc._display_amount(text) == expected
+
+
+def test_display_amount_uses_the_pages_own_format_to_settle_a_separator():
+    # The payable amount's display text says how this page writes numbers.
+    assert ttc._display_amount("3.485", price="3.137", payable=Decimal(3137)) == Decimal(3485)
+    assert ttc._display_amount("3,485", price="3.137", payable=Decimal(3137)) is None
+    assert ttc._display_amount("3,485", price="$3,137", payable=Decimal(3137)) == Decimal(3485)
+
+
+def test_comma_decimal_list_price_is_not_read_as_a_hundredfold_amount():
+    block = _block("MULTI_SHARE", 80000, option=2656, old="R 87 100,00", discounted=True, price="R 80 000,00")
+    page = parse_page(_page([_dep("2027-04-18", [block])]), CONTIKI)
+    found = page.departures["2027-04-18"]
+    assert (found.list_price, found.sale_price) == (Decimal("87100.00"), Decimal(80000))
+
+
+def test_dot_thousands_list_price_without_a_page_format_is_dropped_not_guessed():
+    block = _block("MULTI_SHARE", 2000, option=2656, old="€3.485", discounted=True)
+    found = parse_page(_page([_dep("2027-04-18", [block])]), CONTIKI).departures["2027-04-18"]
+    assert (found.list_price, found.sale_price) == (Decimal(2000), None)
+
+
+@pytest.mark.parametrize("status", ["Closed", "CLOSED", "Sold Out", "SOLD_OUT", "Full", "Cancelled", "Waitlist", "Unavailable"])
+def test_closed_statuses_are_matched_as_whole_words(status):
+    page = parse_page(_page([_dep("2027-04-18", [_block("MULTI_SHARE", 2495, option=2656)], status=status)]), CONTIKI)
+    found = page.departures["2027-04-18"]
+    assert found.status == "unavailable" and found.list_price is None
+
+
+@pytest.mark.parametrize("status", ["Fully Guaranteed", "Available", "Limited Availability", "Soldier Special"])
+def test_open_statuses_that_contain_a_closed_word_are_still_open(status):
+    page = parse_page(_page([_dep("2027-04-18", [_block("MULTI_SHARE", 2495, option=2656)], status=status)]), CONTIKI)
+    assert page.departures["2027-04-18"].status == "ok"
+
+
+def test_blocks_from_another_tour_id_are_not_mixed_into_the_price():
+    table = [
+        _dep("2027-04-18", [_block("MULTI_SHARE", 2495, option=2656)]),
+        _dep("2027-06-06", [_block("MULTI_SHARE", 2795, option=2656), _block("MULTI_SHARE", 1999, option=3001, tour=20)]),
+        _dep("2027-07-18", [_block("MULTI_SHARE", 1500, option=3001, tour=20)]),
+    ]
+    page = parse_page(_page(table), CONTIKI)
+    assert page.tour_id == 19
+    assert page.departures["2027-04-18"].list_price == Decimal(2495)
+    mixed = page.departures["2027-06-06"]
+    assert mixed.status == "unavailable" and mixed.list_price is None
+    assert "more than one tour id" in mixed.reason and "19" in mixed.reason and "20" in mixed.reason
+    other = page.departures["2027-07-18"]
+    assert other.status == "unavailable" and other.list_price is None
+    assert "tour id 20" in other.reason and "19" in other.reason
+
+
+def test_missing_currency_makes_the_locale_unavailable_without_a_fallback():
+    page = parse_page(_page([_dep("2027-04-18", [_block("MULTI_SHARE", 2495, option=2656)])], currency=None), CONTIKI)
+    assert page.currency is None
+    quote = quote_for(
+        brand=CONTIKI, spec=ttc.LOCALE_BY_CODE["uk"], slug="x", departure="2027-04-18", page=page, region_error=None
+    )
+    assert quote.status == "unavailable"
+    assert quote.reason == "currency not published"
+    assert quote.list_price is None and quote.payable is None
+    assert quote.currency != "GBP"
+
+
+def test_offers_given_as_a_list_still_publish_the_currency():
+    offers = [{"@type": "Offer", "priceCurrency": "gbp", "price": "1.00"}, {"@type": "Offer", "priceCurrency": "GBP"}]
+    page = parse_page(_page([_dep("2027-04-18", [_block("MULTI_SHARE", 1875, option=2656)])], offers=offers), CONTIKI)
+    assert page.currency == "GBP"
+    mixed = [{"priceCurrency": "GBP"}, {"priceCurrency": "EUR"}]
+    page = parse_page(_page([_dep("2027-04-18", [_block("MULTI_SHARE", 1875, option=2656)])], offers=mixed), CONTIKI)
+    assert page.currency is None
+
+
+def test_preview_without_a_currency_stops(monkeypatch):
+    monkeypatch.setattr(ttc, "_today", lambda: "2027-01-01")
+    html = _page([_dep("2027-04-18", [_block("MULTI_SHARE", 2495, option=2656)])], currency=None)
+    client = PoliteClient(
+        client=httpx.Client(transport=httpx.MockTransport(lambda request: httpx.Response(200, text=html))),
+        delay_seconds=0,
+    )
+    with pytest.raises(AdapterError, match="currency not published"):
+        CONTIKI_ADAPTER.preview(CONTIKI_URL, client)
+
+
+def test_upcoming_scan_error_and_preview_say_how_many_departures_exist(fixtures, monkeypatch):
+    client = _site(TRAFALGAR, fixtures)
+    with pytest.raises(AdapterError, match=r"4 of 220 departures"):
+        TRAFALGAR_ADAPTER.fetch(TRAFALGAR_URL, DateQuery(start="2028-01-01"), client)
+    monkeypatch.setattr(ttc, "_today", lambda: "2026-12-01")
+    preview = TRAFALGAR_ADAPTER.preview(TRAFALGAR_URL, client)
+    assert preview.product_name == "Best of Italy (this region's page lists 4 of 220 departures)"
+
+
+def test_a_complete_page_keeps_the_plain_product_name(monkeypatch):
+    monkeypatch.setattr(ttc, "_today", lambda: "2027-01-01")
+    html = _page([_dep("2027-04-18", [_block("MULTI_SHARE", 2495, option=2656)])])
+    client = PoliteClient(
+        client=httpx.Client(transport=httpx.MockTransport(lambda request: httpx.Response(200, text=html))),
+        delay_seconds=0,
+    )
+    assert CONTIKI_ADAPTER.preview(CONTIKI_URL, client).product_name == "Synthetic Trip"
+
+
+@pytest.mark.parametrize("limit", [0, -1])
+def test_select_upcoming_with_no_room_returns_no_dates(fixtures, limit):
+    page = parse_page(_fixture_html(fixtures, "trafalgar", "us"), TRAFALGAR)
+    assert select_upcoming(page.departures, start=None, end=None, limit=limit) == []
+
+
+def test_redirect_to_another_trip_is_not_read(fixtures):
+    client = _site(CONTIKI, fixtures, redirect={"nz": "https://www.contiki.com/en-nz/tours/other-trip"})
+    result = CONTIKI_ADAPTER.fetch(CONTIKI_URL, DateQuery(dates=[DAY]), client)
+    nz = next(quote for quote in result.quotes if quote.locale == "nz")
+    assert nz.status == "unavailable" and nz.list_price is None
+    assert "redirected to https://www.contiki.com/en-nz/tours/other-trip" in nz.reason
+    assert "european-discovery" in nz.reason
+
+
 # --- synthetic pages ---------------------------------------------------------------
 
 
-def _block(room, amount, *, option, prefix="CH", old=None, discounted=False, day="20270418"):
+def _block(room, amount, *, option, prefix="CH", old=None, discounted=False, day="20270418", tour=19, price="$$garbled"):
     return {
         "roomType": room,
         "priceBreakdown": {
-            "bookCTAUrl": f"https://bookings.example.test:443/{prefix}/us/19/{option}/{day}?rooms=1xMTS&adults=1",
+            "bookCTAUrl": f"https://bookings.example.test:443/{prefix}/us/{tour}/{option}/{day}?rooms=1xMTS&adults=1",
             "discounted": discounted,
             "discounts": [],
         },
-        "price": "$$garbled",
+        "price": price,
         "priceNumeric": amount,
         "priceOld": old,
         "_day": day,
@@ -555,7 +719,7 @@ def _dep(day, blocks, *, status="Available", book_by_phone=0, start_date=None):
     }
 
 
-def _page(table, *, split=400, currency="USD"):
+def _page(table, *, split=400, currency="USD", offers="default"):
     for item in table:
         if item["bookByPhone"] == 0:
             item["bookByPhone"] = {"departureDate": item["startDate"], "optionId": "2656", "tourId": "19"}
@@ -568,7 +732,9 @@ def _page(table, *, split=400, currency="USD"):
         + "])</script>"
         for chunk in chunks
     )
-    ld = json.dumps({"@type": "Product", "name": "Synthetic Trip", "offers": {"priceCurrency": currency, "price": "1.00"}})
+    if offers == "default":
+        offers = {"priceCurrency": currency, "price": "1.00"} if currency else {"price": "1.00"}
+    ld = json.dumps({"@type": "Product", "name": "Synthetic Trip", "offers": offers})
     return (
         '<html><head><script id="tour-product-schema" type="application/ld+json">'
         + ld
