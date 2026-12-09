@@ -141,3 +141,36 @@ def test_failed_region_stays_unavailable_and_is_not_priced():
     assert comparison.rows[0].status == "unavailable"
     assert "HTTP 500" in comparison.rows[0].notes
     assert comparison.rows[0].url.startswith("https://www.intrepidtravel.com/uk/")
+
+
+def test_two_unavailable_regions_are_not_merged_as_same_prices():
+    quotes = [
+        quote_for(
+            spec=LOCALE_BY_CODE[code],
+            slug=SLUG,
+            departure=DATE,
+            payload=None,
+            facts=PageFacts(),
+            region_error="departures HTTP 500: upstream",
+            page_error=None,
+        )
+        for code in ("eu", "ie")
+    ]
+    fetched = FetchResult(
+        operator="intrepid",
+        product_code="KFSS",
+        product_id=174262,
+        product_name=None,
+        source_url=URL,
+        source_locale="us",
+        quotes=quotes,
+        raw_departures={},
+        raw_pages={},
+        errors={},
+        locales=LOCALES,
+        deep_link_note=DEEP_LINK_NOTE,
+    )
+    fx = FxTable(source="test", updated="n/a", rates={"USD": Decimal(1), "EUR": Decimal("0.92")})
+    comparison = build_comparison(fetched, fx)
+    assert sorted(row.locales for row in comparison.rows) == [["eu"], ["ie"]]
+    assert all("Same published prices" not in row.notes for row in comparison.rows)
