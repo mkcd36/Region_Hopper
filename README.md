@@ -138,7 +138,7 @@ The comparison itself takes a moment. It asks every regional site, one after ano
 
 The first line is the verdict: the cheapest region, the USD amount, the savings versus the United States, and that region's link.
 
-The terminal shows a short summary: the cheapest region for each departure, then a compact table with Region, Local price, USD, and Saving vs US. The full table is in `region-hopper-out/report.xlsx`. Open that file in Excel or Numbers. It opens on one sheet, "Comparison", with the trip title and the exchange-rate source at the top. The cheapest price for each departure is green, and the US row is bold. The header row stays in place when you scroll, and you can filter it.
+The terminal shows a short summary: the cheapest region for each departure, then a compact table with Region, Local price, USD, and Saving vs US. The full table is in a spreadsheet named after the trip and the time of the run, for example `region-hopper-out/report-EEPJ-2026-12-08_193215.xlsx`. Each run writes a new one, so earlier results are kept. The last lines of the summary give the command that opens it, for example `open '/…/region-hopper-out/report-EEPJ-2026-12-08_193215.xlsx'` on macOS. Copy that line into the terminal. Open that file in Excel or Numbers. It opens on one sheet, "Comparison", with the trip title and the exchange-rate source at the top. The cheapest price for each departure is green, and the US row is bold. The header row stays in place when you scroll, and you can filter it.
 
 The full table has these columns. Read them left to right:
 
@@ -156,7 +156,7 @@ The full table has these columns. Read them left to right:
 | Regional link | Opens that region's trip page. Use this to check the price yourself. |
 | Notes | Seats, the departure id, a reminder of which date to select, and anything that differs from the US page (deposit, inclusions, a sale in only one region). |
 
-In `report.xlsx` the last two gap columns are called Saving vs US (USD) and Saving vs US (%). There, a positive number means the region is cheaper than the US. The spreadsheet has one row per regional site, sorted by price in USD, lowest first. Sites that share a price list, such as Europe, Ireland, Belgium, the Netherlands, Germany, and Malta, each get their own row. The Regional site column holds a clickable link to that site's trip page, and the Region name links there too. Pick the departure date on that page; the link does not preselect it.
+In the spreadsheet the last two gap columns are called Saving vs US (USD) and Saving vs US (%). There, a positive number means the region is cheaper than the US. The spreadsheet has one row per regional site, sorted by price in USD, lowest first. Sites that share a price list, such as Europe, Ireland, Belgium, the Netherlands, Germany, and Malta, each get their own row. The Regional site column holds a clickable link to that site's trip page, and the Region name links there too. Pick the departure date on that page; the link does not preselect it.
 
 Above the table, the report names the exchange-rate source and the time it was updated, for example:
 
@@ -182,7 +182,7 @@ On 8 December 2026, departure 17 May 2027 to 9 June 2027 looked like this. Austr
 
 Europe's row that day also covered Ireland, Belgium, the Netherlands, Germany, and Malta, because those sites published the same euro price. The Global English site (`/en/`) matched the United States. The notes in a live report list those links. There was no sale price on that departure. Deposits were 400 in most local currencies, 200 GBP in the United Kingdom, and 4,000 ZAR in South Africa.
 
-The full markdown table is saved as `region-hopper-out/report.md`. `report.xlsx` holds the same rows as a formatted workbook. `report.csv` and `result.json` are written next to it.
+The full markdown table is saved as `region-hopper-out/report.md`. The timestamped `report-<trip>-<date>_<time>.xlsx` holds the same rows as a formatted workbook. `report.csv` and `result.json` are written next to it.
 
 ### Check a region yourself
 
@@ -244,7 +244,7 @@ What next?
 Type 1, 2, or 3: 3
 ```
 
-The terminal shows the summary above and then the file names. The full table, with every region, supplement, deposit, and note, is in `region-hopper-out/report.xlsx` and `report.md`.
+The terminal shows the summary above and then the file names. The full table, with every region, supplement, deposit, and note, is in the timestamped `region-hopper-out/report-<trip>-<date>_<time>.xlsx` and in `report.md`.
 
 ## One-liner for a single run
 
@@ -287,7 +287,7 @@ Files written every run:
 | File | Contents |
 | --- | --- |
 | `report.md` | Verdict and table. |
-| `report.xlsx` | Formatted workbook for people. Open it in Excel or Numbers. Sheet "Comparison". This is the file to read. |
+| `report-<trip>-<date>_<time>.xlsx` | Formatted workbook for people, a new file each run. Open it in Excel or Numbers. Sheet "Comparison". This is the file to read. |
 | `report.csv` | The same rows for a spreadsheet. |
 | `result.json` | `verdicts`, `rows` (each has `url`), `fx` (source, timestamp, rates), and `markdown`. |
 | `raw/departures-<locale>.json` | The departures response, unchanged. |

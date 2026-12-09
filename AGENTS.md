@@ -30,7 +30,7 @@ A URL without `-i` is the one-shot path for scripts and agents. No date on that 
 On the one-shot path, `--json` prints that same JSON to stdout. Without `--json`, stdout is a short summary, not the markdown table: the trip name, the FX line, the cheapest region per departure, and a compact table. Files always land in `--out` (default `region-hopper-out/`):
 
 - `report.md` — verdict lines, then the table
-- `report.xlsx` — formatted workbook for people (sheet "Comparison"): one row per regional site with its trip link, sorted by USD ascending, unpriced rows last. `report.csv` and `result.json` remain the machine contracts.
+- `report-<product_code>-<YYYY-MM-DD_HHMMSS>.xlsx` — a new formatted workbook each run for people (sheet "Comparison"): one row per regional site with its trip link, sorted by USD ascending, unpriced rows last. `report.csv` and `result.json` remain the machine contracts.
 - `report.csv`
 - `result.json` — `schema_version`, `verdicts`, `rows` (each row has `url`), `fx`, `markdown`
 - `raw/departures-<locale>.json` — API body, unmodified

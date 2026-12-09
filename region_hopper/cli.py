@@ -55,7 +55,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument(
         "--out",
         default="region-hopper-out",
-        help="Directory for report.xlsx, report.md, report.csv, result.json, and raw JSON (default: ./region-hopper-out).",
+        help="Directory for the timestamped report-*.xlsx, report.md, report.csv, result.json, and raw JSON (default: ./region-hopper-out).",
     )
     parser.add_argument(
         "--delay",
@@ -147,14 +147,14 @@ def execute(url: str, query: DateQuery, args: argparse.Namespace) -> tuple[int, 
                 )
                 return 1, "", message
         comparison = build_comparison(fetched, fx)
-        _save(out, comparison, fetched, fx)
+        xlsx_path = _save(out, comparison, fetched, fx)
     except Exception as exc:
         return 1, "", f"region-hopper failed: {exc}"
     markdown = render_markdown(comparison)
     if args.json and not getattr(args, "interactive_session", False):
         shown = render_json(comparison)
     else:
-        shown = render_summary(comparison, str(out))
+        shown = render_summary(comparison, str(out), xlsx_path)
     return 0, markdown, shown
 
 
@@ -190,16 +190,26 @@ def _check_date(value: str, flag: str) -> None:
         raise UsageError(f"{flag} must be YYYY-MM-DD.") from exc
 
 
-def _save(out: Path, comparison, fetched, fx) -> None:
+def _save(out: Path, comparison, fetched, fx) -> Path | None:
     out.mkdir(parents=True, exist_ok=True)
     (out / "report.md").write_text(render_markdown(comparison), encoding="utf-8")
     (out / "report.csv").write_text(render_csv(comparison), encoding="utf-8")
     (out / "result.json").write_text(render_json(comparison), encoding="utf-8")
     _save_raw(out, fetched, fx)
+    path = out / xlsx_name(comparison.product_code)
     try:
-        write_xlsx(comparison, out / "report.xlsx")
-    except OSError as exc:  # e.g. the workbook is open in Excel on Windows
-        print(f"Could not write {out / 'report.xlsx'}: {exc}. Close it and run again.", file=sys.stderr)
+        write_xlsx(comparison, path)
+    except OSError as exc:
+        print(f"Could not write {path}: {exc}", file=sys.stderr)
+        return None
+    return path
+
+
+def xlsx_name(product_code: str, now: datetime | None = None) -> str:
+    """Timestamped so each run keeps its own workbook, e.g. report-EEPJ-2026-12-08_193215.xlsx."""
+    stamp = (now or datetime.now()).strftime("%Y-%m-%d_%H%M%S")
+    code = "".join(ch for ch in product_code if ch.isalnum()) or "trip"
+    return f"report-{code}-{stamp}.xlsx"
 
 
 def _save_raw(out: Path, fetched, fx) -> None:

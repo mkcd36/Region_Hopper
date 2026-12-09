@@ -4,8 +4,11 @@ from __future__ import annotations
 
 import csv
 import json
+import shlex
+import sys
 from decimal import Decimal
 from io import StringIO
+from pathlib import Path
 
 from region_hopper.models import Comparison, ReportRow
 from region_hopper.money import format_amount
@@ -47,7 +50,7 @@ def render_markdown(comparison: Comparison) -> str:
     return "\n".join(lines)
 
 
-def render_summary(comparison: Comparison, out_dir: str | None = None) -> str:
+def render_summary(comparison: Comparison, out_dir: str | None = None, xlsx_path: Path | None = None) -> str:
     """Short plain-text view for the terminal. The full detail lives in the saved files."""
     title = comparison.product_name or comparison.product_code
     lines = [title, f"Exchange rates: {comparison.fx_source}, {comparison.fx_updated}.", ""]
@@ -82,9 +85,26 @@ def render_summary(comparison: Comparison, out_dir: str | None = None) -> str:
                 lines.append("  ".join("-" * width for width in widths))
         lines.append("")
     if out_dir is not None:
-        lines.append(f"Spreadsheet: {out_dir}/report.xlsx  (links, deposits, notes)")
+        if xlsx_path is not None:
+            lines.append(f"Spreadsheet: {xlsx_path}  (links, deposits, notes)")
+        else:
+            lines.append("Spreadsheet: not written (see the message above).")
         lines.append(f"Also saved: {out_dir}/report.md, report.csv, result.json")
+    if xlsx_path is not None:
+        lines.append("")
+        lines.append("Open the spreadsheet:")
+        lines.append(f"  {open_command(xlsx_path)}")
     return "\n".join(lines) + "\n"
+
+
+def open_command(path: Path, platform: str | None = None) -> str:
+    """Shell command that opens the file with the default app on this OS."""
+    platform = platform or sys.platform
+    absolute = str(Path(path).resolve())
+    if platform.startswith("win"):
+        return f'start "" "{absolute}"'
+    opener = "open" if platform == "darwin" else "xdg-open"
+    return f"{opener} {shlex.quote(absolute)}"
 
 
 def _saving(row: ReportRow) -> str:
