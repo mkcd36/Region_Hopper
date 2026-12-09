@@ -1,0 +1,3 @@
+- python.svg: Simple Icons 16.39.0, CC0; trademark of its owner
+- json.svg: Simple Icons 16.39.0, CC0; trademark of its owner
+- markdown.svg: Simple Icons 16.39.0, CC0; trademark of its owner

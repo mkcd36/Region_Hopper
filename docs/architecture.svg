@@ -1,0 +1,243 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 1486" width="1400" height="1486" font-family="Roboto, 'Helvetica Neue', Helvetica, Arial, sans-serif" role="img" aria-label="Architecture of Region Hopper, a command-line tool that compares one trip's published price across an operator's regional websites. A person or an AI agent runs the CLI, either one-shot with a trip link or through an interactive prompt. An adapter registry picks one of four adapters from the link: Intrepid Travel, Exodus Travels, Contiki and Trafalgar, or Royal Caribbean. Each adapter reads the operator's public website, one request per regional site. Two public exchange-rate services supply USD rates. The comparison step merges regional sites with identical published prices, converts to USD and computes the gap versus the US. The tool writes a markdown report, a CSV file, a JSON result, a timestamped spreadsheet and the raw responses. A strip shows the path from a trip link to a spreadsheet row. A side panel lists the hard rules: public pages only, no geolocation tricks and no invented prices.">
+<defs>
+  <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 Z" fill="#80868b"/></marker>
+  <filter id="lift" x="-5%" y="-5%" width="110%" height="120%"><feDropShadow dx="0" dy="1" stdDeviation="1.2" flood-color="#3c4043" flood-opacity="0.12"/></filter>
+</defs>
+<rect width="1400" height="1486" fill="#ffffff"/>
+<rect x="20" y="60" width="190" height="160" rx="12" fill="#f1f3f4" stroke="#e3e5e8"/>
+<text x="38" y="88" font-size="16" font-weight="700" fill="#202124">Caller</text>
+<text x="38" y="108" font-size="13" fill="#5f6368">a person or an AI agent</text>
+<rect x="20" y="250" width="190" height="338" rx="12" fill="#f1f3f4" stroke="#e3e5e8"/>
+<text x="38" y="278" font-size="16" font-weight="700" fill="#202124">Hard rules</text>
+<text x="38" y="298" font-size="13" fill="#5f6368">AGENTS.md</text>
+<rect x="260" y="60" width="340" height="528" rx="12" fill="#f1f3f4" stroke="#e3e5e8"/>
+<text x="278" y="88" font-size="16" font-weight="700" fill="#202124">Region Hopper CLI</text>
+<text x="278" y="108" font-size="13" fill="#5f6368">runs locally, Python 3.11+</text>
+<rect x="650" y="60" width="300" height="528" rx="12" fill="#f1f3f4" stroke="#e3e5e8"/>
+<text x="668" y="88" font-size="16" font-weight="700" fill="#202124">Operator adapters</text>
+<text x="668" y="108" font-size="13" fill="#5f6368">one module each, region_hopper/adapters</text>
+<rect x="1030" y="60" width="350" height="528" rx="12" fill="#f1f3f4" stroke="#e3e5e8"/>
+<text x="1048" y="88" font-size="16" font-weight="700" fill="#202124">Operator websites</text>
+<text x="1048" y="108" font-size="13" fill="#5f6368">public pages, read only</text>
+<rect x="260" y="640" width="340" height="250" rx="12" fill="#f1f3f4" stroke="#e3e5e8"/>
+<text x="278" y="668" font-size="16" font-weight="700" fill="#202124">Exchange rates</text>
+<text x="278" y="688" font-size="13" fill="#5f6368">free public APIs, no key</text>
+<rect x="650" y="640" width="300" height="190" rx="12" fill="#f1f3f4" stroke="#e3e5e8"/>
+<text x="668" y="668" font-size="16" font-weight="700" fill="#202124">Compare step</text>
+<text x="668" y="688" font-size="13" fill="#5f6368">compare.py</text>
+<rect x="1030" y="640" width="350" height="616" rx="12" fill="#f1f3f4" stroke="#e3e5e8"/>
+<text x="1048" y="668" font-size="16" font-weight="700" fill="#202124">Outputs</text>
+<text x="1048" y="688" font-size="13" fill="#5f6368">written to --out, default region-hopper-out/</text>
+<rect x="20" y="1290" width="1360" height="176" rx="12" fill="#f1f3f4" stroke="#e3e5e8"/>
+<text x="38" y="1318" font-size="16" font-weight="700" fill="#202124">From a trip link to a spreadsheet row</text>
+<text x="38" y="1338" font-size="13" fill="#5f6368">the same steps for every operator</text>
+<rect x="32" y="120" width="166" height="80" rx="8" fill="#ffffff" stroke="#dadce0" stroke-width="1" filter="url(#lift)"/>
+<svg x="46" y="136" width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4.2" fill="#4285F4"/><path d="M3.8 21c.6-4.6 4-7.2 8.2-7.2s7.6 2.6 8.2 7.2z" fill="#669DF6"/></svg>
+<text x="84" y="153" font-size="15" font-weight="700" fill="#202124">You or agent</text>
+<text x="84" y="174" font-size="13" fill="#5f6368">pastes a link</text>
+<rect x="32" y="306" width="166" height="80" rx="8" fill="#ffffff" stroke="#dadce0" stroke-width="1" filter="url(#lift)"/>
+<svg x="46" y="322" width="26" height="26" viewBox="0 0 24 24"><rect x="4.5" y="10.5" width="15" height="10.5" rx="2" fill="#F38020"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="#F38020" stroke-width="2.4"/><circle cx="12" cy="15.5" r="1.6" fill="#fff"/></svg>
+<text x="84" y="339" font-size="15" font-weight="700" fill="#202124">Public pages</text>
+<text x="84" y="360" font-size="13" fill="#5f6368">no login or</text>
+<text x="84" y="378" font-size="13" fill="#5f6368">checkout page</text>
+<rect x="32" y="404" width="166" height="80" rx="8" fill="#ffffff" stroke="#dadce0" stroke-width="1" filter="url(#lift)"/>
+<svg x="46" y="420" width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#4285F4" stroke-width="2"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18" fill="none" stroke="#669DF6" stroke-width="1.6"/></svg>
+<text x="84" y="437" font-size="15" font-weight="700" fill="#202124">No VPN</text>
+<text x="84" y="458" font-size="13" fill="#5f6368">no IP header or</text>
+<text x="84" y="476" font-size="13" fill="#5f6368">location cookie</text>
+<rect x="32" y="502" width="166" height="80" rx="8" fill="#ffffff" stroke="#dadce0" stroke-width="1" filter="url(#lift)"/>
+<svg x="46" y="518" width="26" height="26" viewBox="0 0 24 24"><path d="M12 2.5l7.5 3v6c0 4.8-3.2 8.4-7.5 10-4.3-1.6-7.5-5.2-7.5-10v-6z" fill="#F38020"/><path d="M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<text x="84" y="535" font-size="15" font-weight="700" fill="#202124">No guesses</text>
+<text x="84" y="556" font-size="13" fill="#5f6368">a missing price</text>
+<text x="84" y="574" font-size="13" fill="#5f6368">is unavailable</text>
+<rect x="266" y="120" width="270" height="98" rx="8" fill="#ffffff" stroke="#dadce0" stroke-width="1" filter="url(#lift)"/>
+<svg x="280" y="136" width="26" height="26" viewBox="0 0 24 24"><path d="M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="#4285F4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.5 4.5l-3 15" stroke="#669DF6" stroke-width="2.2" stroke-linecap="round"/></svg>
+<text x="318" y="153" font-size="15" font-weight="700" fill="#202124">Command line</text>
+<text x="318" y="174" font-size="13" fill="#5f6368">URL plus --date, --from,</text>
+<text x="318" y="192" font-size="13" fill="#5f6368">--to, --limit, --json,</text>
+<text x="318" y="210" font-size="13" fill="#5f6368">--out; no URL: it asks</text>
+<image x="508" y="192" width="16" height="16" href="data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjMzc3NkFCIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTEuODU4IDBjLS45NzguMDA1LTEuOTEzLjA4OC0yLjczNi4yMzRDNi43LjY2MiA2LjI2IDEuNTU4IDYuMjYgMy4yMXYyLjE4Mmg1LjcyNXYuNzI3SDQuMTExYy0xLjY2NCAwLTMuMTIxIDEtMy41NzcgMi45MDMtLjUyNiAyLjE4MS0uNTQ5IDMuNTQyIDAgNS44Mi40MDcgMS42OTQgMS4zNzkgMi45MDIgMy4wNDMgMi45MDJoMS45Njl2LTIuNjE2YzAtMS44OSAxLjYzNS0zLjU1NyAzLjU3Ni0zLjU1N2g1LjcyYzEuNTkxIDAgMi44NjItMS4zMSAyLjg2Mi0yLjkxdi01LjQ1YzAtMS41NTMtMS4zMDktMi43MTgtMi44NjMtMi45NzdBMTggMTggMCAwIDAgMTEuODU4IDBNOC43NjIgMS43NTVjLjU5MSAwIDEuMDc0LjQ5MSAxLjA3NCAxLjA5NSAwIC42MDEtLjQ4MyAxLjA4Ny0xLjA3NCAxLjA4N0ExLjA4IDEuMDggMCAwIDEgNy42ODggMi44NWMwLS42MDQuNDgtMS4wOTUgMS4wNzQtMS4wOTVtOS42NTYgNC4zNjR2Mi41NDNjMCAxLjk3MS0xLjY3MSAzLjYzLTMuNTc3IDMuNjNIOS4xMjJjLTEuNTY2IDAtMi44NjIgMS4zNC0yLjg2MiAyLjkxdjUuNDUyYzAgMS41NTEgMS4zNDkgMi40NjQgMi44NjIgMi45MSAxLjgxMy41MzIgMy41NS42MjggNS43MiAwIDEuNDQtLjQxOCAyLjg2Mi0xLjI1OCAyLjg2Mi0yLjkxVjE4LjQ3aC01LjcxOXYtLjcyN2g4LjU4MmMxLjY2NCAwIDIuMjg0LTEuMTYgMi44NjItMi45MDMuNTk4LTEuNzkzLjU3My0zLjUxOCAwLTUuODE5LS40MS0xLjY1Ni0xLjE5Ni0yLjkwMy0yLjg2Mi0yLjkwM3ptLTMuMjE2IDEzLjgwN2ExLjA4IDEuMDggMCAwIDEgMS4wNzQgMS4wODhjMCAuNjA0LS40OCAxLjA5NC0xLjA3NCAxLjA5NC0uNTkyIDAtMS4wNzUtLjQ5LTEuMDc1LTEuMDk0IDAtLjYwMS40ODMtMS4wODggMS4wNzUtMS4wODgiLz48L3N2Zz4="/>
+<rect x="266" y="268" width="270" height="80" rx="8" fill="#ffffff" stroke="#dadce0" stroke-width="1" filter="url(#lift)"/>
+<svg x="280" y="284" width="26" height="26" viewBox="0 0 24 24"><circle cx="5" cy="6" r="1.8" fill="#4285F4"/><circle cx="5" cy="12" r="1.8" fill="#34A853"/><circle cx="5" cy="18" r="1.8" fill="#FBBC04"/><path d="M9 6h11M9 12h11M9 18h7" stroke="#669DF6" stroke-width="2.4" stroke-linecap="round"/></svg>
+<text x="318" y="301" font-size="15" font-weight="700" fill="#202124">Interactive prompt</text>
+<text x="318" y="322" font-size="13" fill="#5f6368">menu of departures;</text>
+<text x="318" y="340" font-size="13" fill="#5f6368">number, date or range</text>
+<image x="508" y="322" width="16" height="16" href="data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjMzc3NkFCIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTEuODU4IDBjLS45NzguMDA1LTEuOTEzLjA4OC0yLjczNi4yMzRDNi43LjY2MiA2LjI2IDEuNTU4IDYuMjYgMy4yMXYyLjE4Mmg1LjcyNXYuNzI3SDQuMTExYy0xLjY2NCAwLTMuMTIxIDEtMy41NzcgMi45MDMtLjUyNiAyLjE4MS0uNTQ5IDMuNTQyIDAgNS44Mi40MDcgMS42OTQgMS4zNzkgMi45MDIgMy4wNDMgMi45MDJoMS45Njl2LTIuNjE2YzAtMS44OSAxLjYzNS0zLjU1NyAzLjU3Ni0zLjU1N2g1LjcyYzEuNTkxIDAgMi44NjItMS4zMSAyLjg2Mi0yLjkxdi01LjQ1YzAtMS41NTMtMS4zMDktMi43MTgtMi44NjMtMi45NzdBMTggMTggMCAwIDAgMTEuODU4IDBNOC43NjIgMS43NTVjLjU5MSAwIDEuMDc0LjQ5MSAxLjA3NCAxLjA5NSAwIC42MDEtLjQ4MyAxLjA4Ny0xLjA3NCAxLjA4N0ExLjA4IDEuMDggMCAwIDEgNy42ODggMi44NWMwLS42MDQuNDgtMS4wOTUgMS4wNzQtMS4wOTVtOS42NTYgNC4zNjR2Mi41NDNjMCAxLjk3MS0xLjY3MSAzLjYzLTMuNTc3IDMuNjNIOS4xMjJjLTEuNTY2IDAtMi44NjIgMS4zNC0yLjg2MiAyLjkxdjUuNDUyYzAgMS41NTEgMS4zNDkgMi40NjQgMi44NjIgMi45MSAxLjgxMy41MzIgMy41NS42MjggNS43MiAwIDEuNDQtLjQxOCAyLjg2Mi0xLjI1OCAyLjg2Mi0yLjkxVjE4LjQ3aC01LjcxOXYtLjcyN2g4LjU4MmMxLjY2NCAwIDIuMjg0LTEuMTYgMi44NjItMi45MDMuNTk4LTEuNzkzLjU3My0zLjUxOCAwLTUuODE5LS40MS0xLjY1Ni0xLjE5Ni0yLjkwMy0yLjg2Mi0yLjkwM3ptLTMuMjE2IDEzLjgwN2ExLjA4IDEuMDggMCAwIDEgMS4wNzQgMS4wODhjMCAuNjA0LS40OCAxLjA5NC0xLjA3NCAxLjA5NC0uNTkyIDAtMS4wNzUtLjQ5LTEuMDc1LTEuMDk0IDAtLjYwMS40ODMtMS4wODggMS4wNzUtMS4wODgiLz48L3N2Zz4="/>
+<rect x="266" y="400" width="270" height="98" rx="8" fill="#ffffff" stroke="#dadce0" stroke-width="1" filter="url(#lift)"/>
+<svg x="280" y="416" width="26" height="26" viewBox="0 0 24 24"><rect x="3" y="9" width="7" height="6" rx="1.5" fill="#4285F4"/><rect x="14" y="9" width="7" height="6" rx="1.5" fill="#669DF6"/><path d="M10 12h4" stroke="#4285F4" stroke-width="2"/><path d="M1.5 12H3M21 12h1.5" stroke="#669DF6" stroke-width="2"/></svg>
+<text x="318" y="433" font-size="15" font-weight="700" fill="#202124">Adapter registry</text>
+<text x="318" y="454" font-size="13" fill="#5f6368">matches the link to</text>
+<text x="318" y="472" font-size="13" fill="#5f6368">one adapter; unknown</text>
+<text x="318" y="490" font-size="13" fill="#5f6368">operators are refused</text>
+<image x="508" y="472" width="16" height="16" href="data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjMzc3NkFCIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTEuODU4IDBjLS45NzguMDA1LTEuOTEzLjA4OC0yLjczNi4yMzRDNi43LjY2MiA2LjI2IDEuNTU4IDYuMjYgMy4yMXYyLjE4Mmg1LjcyNXYuNzI3SDQuMTExYy0xLjY2NCAwLTMuMTIxIDEtMy41NzcgMi45MDMtLjUyNiAyLjE4MS0uNTQ5IDMuNTQyIDAgNS44Mi40MDcgMS42OTQgMS4zNzkgMi45MDIgMy4wNDMgMi45MDJoMS45Njl2LTIuNjE2YzAtMS44OSAxLjYzNS0zLjU1NyAzLjU3Ni0zLjU1N2g1LjcyYzEuNTkxIDAgMi44NjItMS4zMSAyLjg2Mi0yLjkxdi01LjQ1YzAtMS41NTMtMS4zMDktMi43MTgtMi44NjMtMi45NzdBMTggMTggMCAwIDAgMTEuODU4IDBNOC43NjIgMS43NTVjLjU5MSAwIDEuMDc0LjQ5MSAxLjA3NCAxLjA5NSAwIC42MDEtLjQ4MyAxLjA4Ny0xLjA3NCAxLjA4N0ExLjA4IDEuMDggMCAwIDEgNy42ODggMi44NWMwLS42MDQuNDgtMS4wOTUgMS4wNzQtMS4wOTVtOS42NTYgNC4zNjR2Mi41NDNjMCAxLjk3MS0xLjY3MSAzLjYzLTMuNTc3IDMuNjNIOS4xMjJjLTEuNTY2IDAtMi44NjIgMS4zNC0yLjg2MiAyLjkxdjUuNDUyYzAgMS41NTEgMS4zNDkgMi40NjQgMi44NjIgMi45MSAxLjgxMy41MzIgMy41NS42MjggNS43MiAwIDEuNDQtLjQxOCAyLjg2Mi0xLjI1OCAyLjg2Mi0yLjkxVjE4LjQ3aC01LjcxOXYtLjcyN2g4LjU4MmMxLjY2NCAwIDIuMjg0LTEuMTYgMi44NjItMi45MDMuNTk4LTEuNzkzLjU3My0zLjUxOCAwLTUuODE5LS40MS0xLjY1Ni0xLjE5Ni0yLjkwMy0yLjg2Mi0yLjkwM3ptLTMuMjE2IDEzLjgwN2ExLjA4IDEuMDggMCAwIDEgMS4wNzQgMS4wODhjMCAuNjA0LS40OCAxLjA5NC0xLjA3NCAxLjA5NC0uNTkyIDAtMS4wNzUtLjQ5LTEuMDc1LTEuMDk0IDAtLjYwMS40ODMtMS4wODggMS4wNzUtMS4wODgiLz48L3N2Zz4="/>
+<rect x="665" y="120" width="270" height="98" rx="8" fill="#ffffff" stroke="#dadce0" stroke-width="1" filter="url(#lift)"/>
+<svg x="679" y="136" width="26" height="26" viewBox="0 0 24 24"><path d="M4 5l7 7-7 7" fill="none" stroke="#F38020" stroke-width="3" stroke-linejoin="round"/><path d="M12 5l7 7-7 7" fill="none" stroke="#FAAE40" stroke-width="3" stroke-linejoin="round"/></svg>
+<text x="717" y="153" font-size="15" font-weight="700" fill="#202124">Intrepid</text>
+<text x="717" y="174" font-size="13" fill="#5f6368">14 regional sites, each</text>
+<text x="717" y="192" font-size="13" fill="#5f6368">asked in its own currency;</text>
+<text x="717" y="210" font-size="13" fill="#5f6368">deposit from page payload</text>
+<image x="907" y="192" width="16" height="16" href="data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjMzc3NkFCIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTEuODU4IDBjLS45NzguMDA1LTEuOTEzLjA4OC0yLjczNi4yMzRDNi43LjY2MiA2LjI2IDEuNTU4IDYuMjYgMy4yMXYyLjE4Mmg1LjcyNXYuNzI3SDQuMTExYy0xLjY2NCAwLTMuMTIxIDEtMy41NzcgMi45MDMtLjUyNiAyLjE4MS0uNTQ5IDMuNTQyIDAgNS44Mi40MDcgMS42OTQgMS4zNzkgMi45MDIgMy4wNDMgMi45MDJoMS45Njl2LTIuNjE2YzAtMS44OSAxLjYzNS0zLjU1NyAzLjU3Ni0zLjU1N2g1LjcyYzEuNTkxIDAgMi44NjItMS4zMSAyLjg2Mi0yLjkxdi01LjQ1YzAtMS41NTMtMS4zMDktMi43MTgtMi44NjMtMi45NzdBMTggMTggMCAwIDAgMTEuODU4IDBNOC43NjIgMS43NTVjLjU5MSAwIDEuMDc0LjQ5MSAxLjA3NCAxLjA5NSAwIC42MDEtLjQ4MyAxLjA4Ny0xLjA3NCAxLjA4N0ExLjA4IDEuMDggMCAwIDEgNy42ODggMi44NWMwLS42MDQuNDgtMS4wOTUgMS4wNzQtMS4wOTVtOS42NTYgNC4zNjR2Mi41NDNjMCAxLjk3MS0xLjY3MSAzLjYzLTMuNTc3IDMuNjNIOS4xMjJjLTEuNTY2IDAtMi44NjIgMS4zNC0yLjg2MiAyLjkxdjUuNDUyYzAgMS41NTEgMS4zNDkgMi40NjQgMi44NjIgMi45MSAxLjgxMy41MzIgMy41NS42MjggNS43MiAwIDEuNDQtLjQxOCAyLjg2Mi0xLjI1OCAyLjg2Mi0yLjkxVjE4LjQ3aC01LjcxOXYtLjcyN2g4LjU4MmMxLjY2NCAwIDIuMjg0LTEuMTYgMi44NjItMi45MDMuNTk4LTEuNzkzLjU3My0zLjUxOCAwLTUuODE5LS40MS0xLjY1Ni0xLjE5Ni0yLjkwMy0yLjg2Mi0yLjkwM3ptLTMuMjE2IDEzLjgwN2ExLjA4IDEuMDggMCAwIDEgMS4wNzQgMS4wODhjMCAuNjA0LS40OCAxLjA5NC0xLjA3NCAxLjA5NC0uNTkyIDAtMS4wNzUtLjQ5LTEuMDc1LTEuMDk0IDAtLjYwMS40ODMtMS4wODggMS4wNzUtMS4wODgiLz48L3N2Zz4="/>
+<rect x="665" y="238" width="270" height="98" rx="8" fill="#ffffff" stroke="#dadce0" stroke-width="1" filter="url(#lift)"/>
+<svg x="679" y="254" width="26" height="26" viewBox="0 0 24 24"><path d="M4 5l7 7-7 7" fill="none" stroke="#F38020" stroke-width="3" stroke-linejoin="round"/><path d="M12 5l7 7-7 7" fill="none" stroke="#FAAE40" stroke-width="3" stroke-linejoin="round"/></svg>
+<text x="717" y="271" font-size="15" font-weight="700" fill="#202124">Exodus</text>
+<text x="717" y="292" font-size="13" fill="#5f6368">6 sites; reads each</text>
+<text x="717" y="310" font-size="13" fill="#5f6368">trip page only;</text>
+<text x="717" y="328" font-size="13" fill="#5f6368">redirects stay on Exodus</text>
+<image x="907" y="310" width="16" height="16" href="data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjMzc3NkFCIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTEuODU4IDBjLS45NzguMDA1LTEuOTEzLjA4OC0yLjczNi4yMzRDNi43LjY2MiA2LjI2IDEuNTU4IDYuMjYgMy4yMXYyLjE4Mmg1LjcyNXYuNzI3SDQuMTExYy0xLjY2NCAwLTMuMTIxIDEtMy41NzcgMi45MDMtLjUyNiAyLjE4MS0uNTQ5IDMuNTQyIDAgNS44Mi40MDcgMS42OTQgMS4zNzkgMi45MDIgMy4wNDMgMi45MDJoMS45Njl2LTIuNjE2YzAtMS44OSAxLjYzNS0zLjU1NyAzLjU3Ni0zLjU1N2g1LjcyYzEuNTkxIDAgMi44NjItMS4zMSAyLjg2Mi0yLjkxdi01LjQ1YzAtMS41NTMtMS4zMDktMi43MTgtMi44NjMtMi45NzdBMTggMTggMCAwIDAgMTEuODU4IDBNOC43NjIgMS43NTVjLjU5MSAwIDEuMDc0LjQ5MSAxLjA3NCAxLjA5NSAwIC42MDEtLjQ4MyAxLjA4Ny0xLjA3NCAxLjA4N0ExLjA4IDEuMDggMCAwIDEgNy42ODggMi44NWMwLS42MDQuNDgtMS4wOTUgMS4wNzQtMS4wOTVtOS42NTYgNC4zNjR2Mi41NDNjMCAxLjk3MS0xLjY3MSAzLjYzLTMuNTc3IDMuNjNIOS4xMjJjLTEuNTY2IDAtMi44NjIgMS4zNC0yLjg2MiAyLjkxdjUuNDUyYzAgMS41NTEgMS4zNDkgMi40NjQgMi44NjIgMi45MSAxLjgxMy41MzIgMy41NS42MjggNS43MiAwIDEuNDQtLjQxOCAyLjg2Mi0xLjI1OCAyLjg2Mi0yLjkxVjE4LjQ3aC01LjcxOXYtLjcyN2g4LjU4MmMxLjY2NCAwIDIuMjg0LTEuMTYgMi44NjItMi45MDMuNTk4LTEuNzkzLjU3My0zLjUxOCAwLTUuODE5LS40MS0xLjY1Ni0xLjE5Ni0yLjkwMy0yLjg2Mi0yLjkwM3ptLTMuMjE2IDEzLjgwN2ExLjA4IDEuMDggMCAwIDEgMS4wNzQgMS4wODhjMCAuNjA0LS40OCAxLjA5NC0xLjA3NCAxLjA5NC0uNTkyIDAtMS4wNzUtLjQ5LTEuMDc1LTEuMDk0IDAtLjYwMS40ODMtMS4wODggMS4wNzUtMS4wODgiLz48L3N2Zz4="/>
+<rect x="665" y="356" width="270" height="98" rx="8" fill="#ffffff" stroke="#dadce0" stroke-width="1" filter="url(#lift)"/>
+<svg x="679" y="372" width="26" height="26" viewBox="0 0 24 24"><path d="M4 5l7 7-7 7" fill="none" stroke="#F38020" stroke-width="3" stroke-linejoin="round"/><path d="M12 5l7 7-7 7" fill="none" stroke="#FAAE40" stroke-width="3" stroke-linejoin="round"/></svg>
+<text x="717" y="389" font-size="15" font-weight="700" fill="#202124">Contiki / Trafalgar</text>
+<text x="717" y="410" font-size="13" fill="#5f6368">ttc.py, one module, 8</text>
+<text x="717" y="428" font-size="13" fill="#5f6368">sites; base room price,</text>
+<text x="717" y="446" font-size="13" fill="#5f6368">currency from JSON-LD</text>
+<image x="907" y="428" width="16" height="16" href="data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjMzc3NkFCIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTEuODU4IDBjLS45NzguMDA1LTEuOTEzLjA4OC0yLjczNi4yMzRDNi43LjY2MiA2LjI2IDEuNTU4IDYuMjYgMy4yMXYyLjE4Mmg1LjcyNXYuNzI3SDQuMTExYy0xLjY2NCAwLTMuMTIxIDEtMy41NzcgMi45MDMtLjUyNiAyLjE4MS0uNTQ5IDMuNTQyIDAgNS44Mi40MDcgMS42OTQgMS4zNzkgMi45MDIgMy4wNDMgMi45MDJoMS45Njl2LTIuNjE2YzAtMS44OSAxLjYzNS0zLjU1NyAzLjU3Ni0zLjU1N2g1LjcyYzEuNTkxIDAgMi44NjItMS4zMSAyLjg2Mi0yLjkxdi01LjQ1YzAtMS41NTMtMS4zMDktMi43MTgtMi44NjMtMi45NzdBMTggMTggMCAwIDAgMTEuODU4IDBNOC43NjIgMS43NTVjLjU5MSAwIDEuMDc0LjQ5MSAxLjA3NCAxLjA5NSAwIC42MDEtLjQ4MyAxLjA4Ny0xLjA3NCAxLjA4N0ExLjA4IDEuMDggMCAwIDEgNy42ODggMi44NWMwLS42MDQuNDgtMS4wOTUgMS4wNzQtMS4wOTVtOS42NTYgNC4zNjR2Mi41NDNjMCAxLjk3MS0xLjY3MSAzLjYzLTMuNTc3IDMuNjNIOS4xMjJjLTEuNTY2IDAtMi44NjIgMS4zNC0yLjg2MiAyLjkxdjUuNDUyYzAgMS41NTEgMS4zNDkgMi40NjQgMi44NjIgMi45MSAxLjgxMy41MzIgMy41NS42MjggNS43MiAwIDEuNDQtLjQxOCAyLjg2Mi0xLjI1OCAyLjg2Mi0yLjkxVjE4LjQ3aC01LjcxOXYtLjcyN2g4LjU4MmMxLjY2NCAwIDIuMjg0LTEuMTYgMi44NjItMi45MDMuNTk4LTEuNzkzLjU3My0zLjUxOCAwLTUuODE5LS40MS0xLjY1Ni0xLjE5Ni0yLjkwMy0yLjg2Mi0yLjkwM3ptLTMuMjE2IDEzLjgwN2ExLjA4IDEuMDggMCAwIDEgMS4wNzQgMS4wODhjMCAuNjA0LS40OCAxLjA5NC0xLjA3NCAxLjA5NC0uNTkyIDAtMS4wNzUtLjQ5LTEuMDc1LTEuMDk0IDAtLjYwMS40ODMtMS4wODggMS4wNzUtMS4wODgiLz48L3N2Zz4="/>
+<rect x="665" y="474" width="270" height="98" rx="8" fill="#ffffff" stroke="#dadce0" stroke-width="1" filter="url(#lift)"/>
+<svg x="679" y="490" width="26" height="26" viewBox="0 0 24 24"><path d="M4 5l7 7-7 7" fill="none" stroke="#F38020" stroke-width="3" stroke-linejoin="round"/><path d="M12 5l7 7-7 7" fill="none" stroke="#FAAE40" stroke-width="3" stroke-linejoin="round"/></svg>
+<text x="717" y="507" font-size="15" font-weight="700" fill="#202124">Royal Caribbean</text>
+<text x="717" y="528" font-size="13" fill="#5f6368">4 markets: us, uk, au, sg;</text>
+<text x="717" y="546" font-size="13" fill="#5f6368">one stateroom class a run;</text>
+<text x="717" y="564" font-size="13" fill="#5f6368">per person, taxes in</text>
+<image x="907" y="546" width="16" height="16" href="data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjMzc3NkFCIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTEuODU4IDBjLS45NzguMDA1LTEuOTEzLjA4OC0yLjczNi4yMzRDNi43LjY2MiA2LjI2IDEuNTU4IDYuMjYgMy4yMXYyLjE4Mmg1LjcyNXYuNzI3SDQuMTExYy0xLjY2NCAwLTMuMTIxIDEtMy41NzcgMi45MDMtLjUyNiAyLjE4MS0uNTQ5IDMuNTQyIDAgNS44Mi40MDcgMS42OTQgMS4zNzkgMi45MDIgMy4wNDMgMi45MDJoMS45Njl2LTIuNjE2YzAtMS44OSAxLjYzNS0zLjU1NyAzLjU3Ni0zLjU1N2g1LjcyYzEuNTkxIDAgMi44NjItMS4zMSAyLjg2Mi0yLjkxdi01LjQ1YzAtMS41NTMtMS4zMDktMi43MTgtMi44NjMtMi45NzdBMTggMTggMCAwIDAgMTEuODU4IDBNOC43NjIgMS43NTVjLjU5MSAwIDEuMDc0LjQ5MSAxLjA3NCAxLjA5NSAwIC42MDEtLjQ4MyAxLjA4Ny0xLjA3NCAxLjA4N0ExLjA4IDEuMDggMCAwIDEgNy42ODggMi44NWMwLS42MDQuNDgtMS4wOTUgMS4wNzQtMS4wOTVtOS42NTYgNC4zNjR2Mi41NDNjMCAxLjk3MS0xLjY3MSAzLjYzLTMuNTc3IDMuNjNIOS4xMjJjLTEuNTY2IDAtMi44NjIgMS4zNC0yLjg2MiAyLjkxdjUuNDUyYzAgMS41NTEgMS4zNDkgMi40NjQgMi44NjIgMi45MSAxLjgxMy41MzIgMy41NS42MjggNS43MiAwIDEuNDQtLjQxOCAyLjg2Mi0xLjI1OCAyLjg2Mi0yLjkxVjE4LjQ3aC01LjcxOXYtLjcyN2g4LjU4MmMxLjY2NCAwIDIuMjg0LTEuMTYgMi44NjItMi45MDMuNTk4LTEuNzkzLjU3My0zLjUxOCAwLTUuODE5LS40MS0xLjY1Ni0xLjE5Ni0yLjkwMy0yLjg2Mi0yLjkwM3ptLTMuMjE2IDEzLjgwN2ExLjA4IDEuMDggMCAwIDEgMS4wNzQgMS4wODhjMCAuNjA0LS40OCAxLjA5NC0xLjA3NCAxLjA5NC0uNTkyIDAtMS4wNzUtLjQ5LTEuMDc1LTEuMDk0IDAtLjYwMS40ODMtMS4wODggMS4wNzUtMS4wODgiLz48L3N2Zz4="/>
+<rect x="1045" y="120" width="320" height="98" rx="8" fill="#ffffff" stroke="#dadce0" stroke-width="1" filter="url(#lift)"/>
+<svg x="1059" y="136" width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#4285F4" stroke-width="2"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18" fill="none" stroke="#669DF6" stroke-width="1.6"/></svg>
+<text x="1097" y="153" font-size="15" font-weight="700" fill="#202124">Intrepid Travel</text>
+<text x="1097" y="174" font-size="13" fill="#5f6368">GET departures API per site;</text>
+<text x="1097" y="192" font-size="13" fill="#5f6368">currency_code selects</text>
+<text x="1097" y="210" font-size="13" fill="#5f6368">the price; trip page for deposit</text>
+<rect x="1045" y="238" width="320" height="98" rx="8" fill="#ffffff" stroke="#dadce0" stroke-width="1" filter="url(#lift)"/>
+<svg x="1059" y="254" width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#4285F4" stroke-width="2"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18" fill="none" stroke="#669DF6" stroke-width="1.6"/></svg>
+<text x="1097" y="271" font-size="15" font-weight="700" fill="#202124">Exodus Travels</text>
+<text x="1097" y="292" font-size="13" fill="#5f6368">one plain GET of each</text>
+<text x="1097" y="310" font-size="13" fill="#5f6368">regional trip page; the</text>
+<text x="1097" y="328" font-size="13" fill="#5f6368">site picks the market</text>
+<rect x="1045" y="356" width="320" height="98" rx="8" fill="#ffffff" stroke="#dadce0" stroke-width="1" filter="url(#lift)"/>
+<svg x="1059" y="372" width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#4285F4" stroke-width="2"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18" fill="none" stroke="#669DF6" stroke-width="1.6"/></svg>
+<text x="1097" y="389" font-size="15" font-weight="700" fill="#202124">Contiki and Trafalgar</text>
+<text x="1097" y="410" font-size="13" fill="#5f6368">one plain GET of each</text>
+<text x="1097" y="428" font-size="13" fill="#5f6368">regional tour page; never</text>
+<text x="1097" y="446" font-size="13" fill="#5f6368">the /api/ paths</text>
+<rect x="1045" y="474" width="320" height="98" rx="8" fill="#ffffff" stroke="#dadce0" stroke-width="1" filter="url(#lift)"/>
+<svg x="1059" y="490" width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#4285F4" stroke-width="2"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18" fill="none" stroke="#669DF6" stroke-width="1.6"/></svg>
+<text x="1097" y="507" font-size="15" font-weight="700" fill="#202124">Royal Caribbean</text>
+<text x="1097" y="528" font-size="13" fill="#5f6368">POST /cruises/graph;</text>
+<text x="1097" y="546" font-size="13" fill="#5f6368">?country= and &amp;currency=</text>
+<text x="1097" y="564" font-size="13" fill="#5f6368">select the market</text>
+<rect x="665" y="700" width="270" height="98" rx="8" fill="#ffffff" stroke="#dadce0" stroke-width="1" filter="url(#lift)"/>
+<svg x="679" y="716" width="26" height="26" viewBox="0 0 24 24"><path d="M3 19l5.5-6 4 3.5L21 6.5" fill="none" stroke="#4285F4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 6.5h5v5" fill="none" stroke="#34A853" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<text x="717" y="733" font-size="15" font-weight="700" fill="#202124">Cluster, USD, gap</text>
+<text x="717" y="754" font-size="13" fill="#5f6368">merges sites with the same</text>
+<text x="717" y="772" font-size="13" fill="#5f6368">published prices; USD and</text>
+<text x="717" y="790" font-size="13" fill="#5f6368">gap versus the US</text>
+<image x="907" y="772" width="16" height="16" href="data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjMzc3NkFCIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTEuODU4IDBjLS45NzguMDA1LTEuOTEzLjA4OC0yLjczNi4yMzRDNi43LjY2MiA2LjI2IDEuNTU4IDYuMjYgMy4yMXYyLjE4Mmg1LjcyNXYuNzI3SDQuMTExYy0xLjY2NCAwLTMuMTIxIDEtMy41NzcgMi45MDMtLjUyNiAyLjE4MS0uNTQ5IDMuNTQyIDAgNS44Mi40MDcgMS42OTQgMS4zNzkgMi45MDIgMy4wNDMgMi45MDJoMS45Njl2LTIuNjE2YzAtMS44OSAxLjYzNS0zLjU1NyAzLjU3Ni0zLjU1N2g1LjcyYzEuNTkxIDAgMi44NjItMS4zMSAyLjg2Mi0yLjkxdi01LjQ1YzAtMS41NTMtMS4zMDktMi43MTgtMi44NjMtMi45NzdBMTggMTggMCAwIDAgMTEuODU4IDBNOC43NjIgMS43NTVjLjU5MSAwIDEuMDc0LjQ5MSAxLjA3NCAxLjA5NSAwIC42MDEtLjQ4MyAxLjA4Ny0xLjA3NCAxLjA4N0ExLjA4IDEuMDggMCAwIDEgNy42ODggMi44NWMwLS42MDQuNDgtMS4wOTUgMS4wNzQtMS4wOTVtOS42NTYgNC4zNjR2Mi41NDNjMCAxLjk3MS0xLjY3MSAzLjYzLTMuNTc3IDMuNjNIOS4xMjJjLTEuNTY2IDAtMi44NjIgMS4zNC0yLjg2MiAyLjkxdjUuNDUyYzAgMS41NTEgMS4zNDkgMi40NjQgMi44NjIgMi45MSAxLjgxMy41MzIgMy41NS42MjggNS43MiAwIDEuNDQtLjQxOCAyLjg2Mi0xLjI1OCAyLjg2Mi0yLjkxVjE4LjQ3aC01LjcxOXYtLjcyN2g4LjU4MmMxLjY2NCAwIDIuMjg0LTEuMTYgMi44NjItMi45MDMuNTk4LTEuNzkzLjU3My0zLjUxOCAwLTUuODE5LS40MS0xLjY1Ni0xLjE5Ni0yLjkwMy0yLjg2Mi0yLjkwM3ptLTMuMjE2IDEzLjgwN2ExLjA4IDEuMDggMCAwIDEgMS4wNzQgMS4wODhjMCAuNjA0LS40OCAxLjA5NC0xLjA3NCAxLjA5NC0uNTkyIDAtMS4wNzUtLjQ5LTEuMDc1LTEuMDk0IDAtLjYwMS40ODMtMS4wODggMS4wNzUtMS4wODgiLz48L3N2Zz4="/>
+<rect x="270" y="700" width="320" height="80" rx="8" fill="#ffffff" stroke="#dadce0" stroke-width="1" filter="url(#lift)"/>
+<svg x="284" y="716" width="26" height="26" viewBox="0 0 24 24"><ellipse cx="12" cy="6.5" rx="7.5" ry="3" fill="#4285F4"/><path d="M4.5 6.5v5c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-5" fill="#669DF6"/><path d="M4.5 11.5v5c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-5" fill="#AECBFA"/></svg>
+<text x="322" y="733" font-size="15" font-weight="700" fill="#202124">open.er-api.com</text>
+<text x="322" y="754" font-size="13" fill="#5f6368">primary, USD base</text>
+<rect x="270" y="796" width="320" height="80" rx="8" fill="#ffffff" stroke="#dadce0" stroke-width="1" filter="url(#lift)"/>
+<svg x="284" y="812" width="26" height="26" viewBox="0 0 24 24"><ellipse cx="12" cy="6.5" rx="7.5" ry="3" fill="#4285F4"/><path d="M4.5 6.5v5c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-5" fill="#669DF6"/><path d="M4.5 11.5v5c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-5" fill="#AECBFA"/></svg>
+<text x="322" y="829" font-size="15" font-weight="700" fill="#202124">Frankfurter</text>
+<text x="322" y="850" font-size="13" fill="#5f6368">ECB cross-check; warns</text>
+<text x="322" y="868" font-size="13" fill="#5f6368">if a rate is over 1% apart</text>
+<rect x="1045" y="700" width="320" height="80" rx="8" fill="#ffffff" stroke="#dadce0" stroke-width="1" filter="url(#lift)"/>
+<svg x="1059" y="716" width="26" height="26" viewBox="0 0 24 24"><circle cx="5" cy="6" r="1.8" fill="#4285F4"/><circle cx="5" cy="12" r="1.8" fill="#34A853"/><circle cx="5" cy="18" r="1.8" fill="#FBBC04"/><path d="M9 6h11M9 12h11M9 18h7" stroke="#669DF6" stroke-width="2.4" stroke-linecap="round"/></svg>
+<text x="1097" y="733" font-size="15" font-weight="700" fill="#202124">report.md</text>
+<text x="1097" y="754" font-size="13" fill="#5f6368">verdict lines, then</text>
+<text x="1097" y="772" font-size="13" fill="#5f6368">the table</text>
+<image x="1337" y="754" width="16" height="16" href="data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjMWExYTFhIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMjIuMjcgMTkuMzg1SDEuNzNBMS43MyAxLjczIDAgMDEwIDE3LjY1NVY2LjM0NWExLjczIDEuNzMgMCAwMTEuNzMtMS43M2gyMC41NEExLjczIDEuNzMgMCAwMTI0IDYuMzQ1djExLjMwOGExLjczIDEuNzMgMCAwMS0xLjczIDEuNzMxek01Ljc2OSAxNS45MjN2LTQuNWwyLjMwOCAyLjg4NSAyLjMwNy0yLjg4NXY0LjVoMi4zMDhWOC4wNzhoLTIuMzA4bC0yLjMwNyAyLjg4NS0yLjMwOC0yLjg4NUgzLjQ2djcuODQ3ek0yMS4yMzIgMTJoLTIuMzA5VjguMDc3aC0yLjMwN1YxMmgtMi4zMDhsMy40NjEgNC4wMzl6Ii8+PC9zdmc+"/>
+<rect x="1045" y="792" width="320" height="80" rx="8" fill="#ffffff" stroke="#dadce0" stroke-width="1" filter="url(#lift)"/>
+<svg x="1059" y="808" width="26" height="26" viewBox="0 0 24 24"><circle cx="5" cy="6" r="1.8" fill="#4285F4"/><circle cx="5" cy="12" r="1.8" fill="#34A853"/><circle cx="5" cy="18" r="1.8" fill="#FBBC04"/><path d="M9 6h11M9 12h11M9 18h7" stroke="#669DF6" stroke-width="2.4" stroke-linecap="round"/></svg>
+<text x="1097" y="825" font-size="15" font-weight="700" fill="#202124">report.csv</text>
+<text x="1097" y="846" font-size="13" fill="#5f6368">one row per site,</text>
+<text x="1097" y="864" font-size="13" fill="#5f6368">machine contract</text>
+<rect x="1045" y="884" width="320" height="80" rx="8" fill="#ffffff" stroke="#dadce0" stroke-width="1" filter="url(#lift)"/>
+<svg x="1059" y="900" width="26" height="26" viewBox="0 0 24 24"><path d="M8.5 7L3.5 12l5 5M15.5 7l5 5-5 5" fill="none" stroke="#4285F4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.5 4.5l-3 15" stroke="#669DF6" stroke-width="2.2" stroke-linecap="round"/></svg>
+<text x="1097" y="917" font-size="15" font-weight="700" fill="#202124">result.json</text>
+<text x="1097" y="938" font-size="13" fill="#5f6368">verdicts, rows with links,</text>
+<text x="1097" y="956" font-size="13" fill="#5f6368">fx, markdown</text>
+<image x="1337" y="938" width="16" height="16" href="data:image/svg+xml;base64,PHN2ZyBmaWxsPSIjMWExYTFhIiByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTIuMDQzIDIzLjk2OGMuNDc5LS4wMDQuOTUzLS4wMjkgMS40MjYtLjA5NGExMS44MDUgMTEuODA1IDAgMDAzLjE0Ni0uODYzIDEyLjQwNCAxMi40MDQgMCAwMDMuNzkzLTIuNTQyIDExLjk3NyAxMS45NzcgMCAwMDIuNDQtMy40MjcgMTEuNzk0IDExLjc5NCAwIDAwMS4wMi0zLjQ3NmMuMTQ5LTEuMTYuMTM1LTIuMzQ2LS4wNDUtMy40OTlhMTEuOTYgMTEuOTYgMCAwMC0uNzkzLTIuNzg4IDExLjE5NyAxMS4xOTcgMCAwMC0uODU0LTEuNjE3Yy0xLjE2OC0xLjgzNy0yLjg2MS0zLjMxNC00LjgxLTQuM2ExMi44MzUgMTIuODM1IDAgMDAtMi4xNzItLjg3aC0uMDA1Yy4xMTkuMDYzLjI0LjEzMi4zNDUuMjAxLjEyLjA3NC4yMzkuMTQ2LjM1MS4yMjVhOC45MyA4LjkzIDAgMDExLjU1OSAxLjMzYzEuMDYzIDEuMTQ1IDEuNzk3IDIuNTQ4IDIuMjE4IDQuMDQxLjI4NC45ODIuNDM0IDEuOTk4LjQ5NSAzLjAxNy4wNDQuNzQzLjA0NCAxLjQ5MS0uMDQ3IDIuMjI5LS4xNDkgMS4yNy0uNTU0IDIuNTEtMS4yMjggMy41OTZhNy40NzUgNy40NzUgMCAwMS0xLjkwMyAyLjA4NGMtMS4yNDQuOTI4LTIuODc3IDEuNDgyLTQuNDM2IDEuMTE0YTMuOTE2IDMuOTE2IDAgMDEtLjc0OC0uMjU4IDQuNjkyIDQuNjkyIDAgMDEtLjc3OS0uNDUgNi4wOCA2LjA4IDAgMDEtMS4yNDQtMS4xMDUgNi41MDcgNi41MDcgMCAwMS0xLjA0OS0xLjc0NyA3LjM2NiA3LjM2NiAwIDAxLS40OTQtMi41NGMtLjAzLTEuMjczLjIyNS0yLjU1My44NTQtMy42N2E2LjQzIDYuNDMgMCAwMTEuNjYzLTEuOTE4Yy4yMjUtLjE3OC40NjQtLjMzMy43MDQtLjQ3OWwuMDE2LS4wMDdhNS4xMjEgNS4xMjEgMCAwMC0xLjQ0MS0uMTIgNC45NjMgNC45NjMgMCAwMC0xLjIyOC4yNGMtLjM1OS4xMi0uNzA0LjI3LTEuMDE5LjQ1YTYuMTQ2IDYuMTQ2IDAgMDAtLjczMy40OTRjLS4yMTEuMTgtLjQyLjM2LS42MTUuNTU1LTEuMTIzIDEuMTUzLTEuNzY4IDIuNjgyLTIuMDIyIDQuMjU2LS4xNS45NzMtLjE1IDEuOTYtLjA5MSAyLjk1LjEwNSAxLjM5NS4zOTEgMi43ODcuOTQ1IDQuMDYyYTguNTE4IDguNTE4IDAgMDAxLjM0OCAyLjE3MyA4LjE0IDguMTQgMCAwMDMuMTMyIDIuMjMgNy45MzQgNy45MzQgMCAwMDIuMTEzLjU0Yy4wNzQuMDE1LjE0OS4wMTUuMjA5LjAxNXptLTIuOTM0LS4zOThhNC4xMDIgNC4xMDIgMCAwMS0uNDUtLjIyOCA4LjUgOC41IDAgMDEtMi4wMzgtMS41MzRjLTEuMDk0LTEuMTM3LTEuODI3LTIuNTY2LTIuMjQ3LTQuMDhhMTUuMTg0IDE1LjE4NCAwIDAxLS40OTUtMy4xNzIgMTIuMTQgMTIuMTQgMCAwMS4wNDYtMi4wODJjLjEzNS0xLjI1Ny40OTUtMi41MDEgMS4xMjQtMy41OGE2Ljg4OSA2Ljg4OSAwIDAxMS43ODMtMi4wNTMgNi4yMyA2LjIzIDAgMDExLjYzMy0uOSA1LjM2MyA1LjM2MyAwIDAxMy41MjItLjA0NWMuMDI5IDAgLjAyOSAwIC4wNDUuMDMuMDE1LjAxNS4wNDUuMDE1LjA2LjAzLjA0NS4wMTYuMTA0LjA0NS4xNjUuMDc0LjIzOS4xMi40NzkuMjcxLjcwNC40MmE2LjI5NCA2LjI5NCAwIDAxMi4wOTcgMi41MDJjLjQyLjkxNC42MTUgMS45MzQuNjMxIDIuOTM4LjAxNCAxLjA3OS0uMTggMi4xNTctLjY0NSAzLjE0NmE2LjQyIDYuNDIgMCAwMS0yLjYzOCAyLjgzMmMuMDkuMDMuMTguMDQ1LjI3MS4wNzUuMjI1LjA0NC40NDkuMDc0LjY4OC4wNzQgMS40NjguMDQ1IDIuODkyLS42NiAzLjk0LTEuNjQ3LjE5NS0uMTguMzc1LS4zNzUuNTQtLjU4NS4yMjUtLjI3LjQzNS0uNTQuNjE0LS44MjMuMjM5LS4zNzUuNDM1LS43NS42MTQtMS4xNTRhOC4xMTIgOC4xMTIgMCAwMC41MDktMS42NjRjLjE5Ni0xLjAwNC4yMTEtMi4wMjIuMTQ5LTMuMDI2LS4xMzUtMi4wMjItLjY3My00LjA0NS0xLjg0Mi01LjcyNGE5LjA1NCA5LjA1NCAwIDAwLS41NTUtLjcxOSA5Ljg2OCA5Ljg2OCAwIDAwLTEuMDYzLTEuMDM0IDguNDc3IDguNDc3IDAgMDAtMS4zNjMtLjkxNSA5LjkyNyA5LjkyNyAwIDAwLTEuNjkyLS41OThsLS4zLS4wNmMtLjIwOS0uMDMtLjQyLS4wNDQtLjYzNC0uMDZhOC40NTMgOC40NTMgMCAwMC0xLjAxNS4wMTZjLS43MDQuMDQ1LTEuNDEyLjE2LTIuMTEyLjMzN0M1Ljc5OSAxLjIyNyAyLjg2MyAzLjU2NiAxLjMgNi42N0ExMS44MzQgMTEuODM0IDAgMDAuMjM4IDkuODAxYTExLjgxIDExLjgxIDAgMDAtLjEwNCAzLjc3NWMuMTIgMS4wMi4zNzQgMi4wMjMuNzc4IDIuOTc3LjIyNy41Ny41MTEgMS4xMjQuODI1IDEuNjQ4IDEuMDk0IDEuNzgzIDIuNjgzIDMuMjM2IDQuNTEgNC4yNC42ODguMzkgMS40MDguNjkgMi4xNTcuOTQ0LjIyNi4wNzQuNDUuMTUuNjg5LjIxeiIvPjwvc3ZnPg=="/>
+<rect x="1045" y="976" width="320" height="80" rx="8" fill="#ffffff" stroke="#dadce0" stroke-width="1" filter="url(#lift)"/>
+<svg x="1059" y="992" width="26" height="26" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9z" fill="#4285F4"/><path d="M14 1.5a8.5 8.5 0 0 1 8.5 8.5H14z" fill="#34A853"/></svg>
+<text x="1097" y="1009" font-size="15" font-weight="700" fill="#202124">report-*.xlsx</text>
+<text x="1097" y="1030" font-size="13" fill="#5f6368">timestamped, new each run;</text>
+<text x="1097" y="1048" font-size="13" fill="#5f6368">one row per site</text>
+<rect x="1045" y="1068" width="320" height="80" rx="8" fill="#ffffff" stroke="#dadce0" stroke-width="1" filter="url(#lift)"/>
+<svg x="1059" y="1084" width="26" height="26" viewBox="0 0 24 24"><path d="M3.5 6h17l-2 14.5h-13z" fill="#FAAE40"/><rect x="2.5" y="3.5" width="19" height="4" rx="1" fill="#F38020"/><path d="M9 11.5h6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>
+<text x="1097" y="1101" font-size="15" font-weight="700" fill="#202124">raw/</text>
+<text x="1097" y="1122" font-size="13" fill="#5f6368">API bodies, page data,</text>
+<text x="1097" y="1140" font-size="13" fill="#5f6368">fx samples, unmodified</text>
+<rect x="1045" y="1160" width="320" height="80" rx="8" fill="#ffffff" stroke="#dadce0" stroke-width="1" filter="url(#lift)"/>
+<svg x="1059" y="1176" width="26" height="26" viewBox="0 0 24 24"><rect x="2.5" y="4" width="19" height="16" rx="2" fill="none" stroke="#4285F4" stroke-width="2"/><path d="M2.5 8.5h19" stroke="#4285F4" stroke-width="2"/><circle cx="5.5" cy="6.3" r=".9" fill="#4285F4"/><circle cx="8.3" cy="6.3" r=".9" fill="#669DF6"/></svg>
+<text x="1097" y="1193" font-size="15" font-weight="700" fill="#202124">Screen</text>
+<text x="1097" y="1214" font-size="13" fill="#5f6368">short summary, or the</text>
+<text x="1097" y="1232" font-size="13" fill="#5f6368">JSON with --json</text>
+<rect x="32" y="1352" width="163.42857142857142" height="96" rx="8" fill="#ffffff" stroke="#dadce0" stroke-width="1" filter="url(#lift)"/>
+<svg x="46" y="1368" width="26" height="26" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#4285F4" stroke-width="2"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18" fill="none" stroke="#669DF6" stroke-width="1.6"/></svg>
+<text x="84" y="1385" font-size="15" font-weight="700" fill="#202124">Trip link</text>
+<text x="84" y="1406" font-size="13" fill="#5f6368">copied from the</text>
+<text x="84" y="1424" font-size="13" fill="#5f6368">operator's site</text>
+<rect x="227.42857142857142" y="1352" width="163.42857142857142" height="96" rx="8" fill="#ffffff" stroke="#dadce0" stroke-width="1" filter="url(#lift)"/>
+<svg x="241.42857142857142" y="1368" width="26" height="26" viewBox="0 0 24 24"><rect x="3" y="9" width="7" height="6" rx="1.5" fill="#4285F4"/><rect x="14" y="9" width="7" height="6" rx="1.5" fill="#669DF6"/><path d="M10 12h4" stroke="#4285F4" stroke-width="2"/><path d="M1.5 12H3M21 12h1.5" stroke="#669DF6" stroke-width="2"/></svg>
+<text x="279.42857142857144" y="1385" font-size="15" font-weight="700" fill="#202124">1 · Adapter</text>
+<text x="279.42857142857144" y="1406" font-size="13" fill="#5f6368">registry picks</text>
+<text x="279.42857142857144" y="1424" font-size="13" fill="#5f6368">one by the link</text>
+<rect x="422.85714285714283" y="1352" width="163.42857142857142" height="96" rx="8" fill="#ffffff" stroke="#dadce0" stroke-width="1" filter="url(#lift)"/>
+<svg x="436.85714285714283" y="1368" width="26" height="26" viewBox="0 0 24 24"><path d="M4 5l7 7-7 7" fill="none" stroke="#F38020" stroke-width="3" stroke-linejoin="round"/><path d="M12 5l7 7-7 7" fill="none" stroke="#FAAE40" stroke-width="3" stroke-linejoin="round"/></svg>
+<text x="474.85714285714283" y="1385" font-size="15" font-weight="700" fill="#202124">2 · Fetch</text>
+<text x="474.85714285714283" y="1406" font-size="13" fill="#5f6368">each site, its</text>
+<text x="474.85714285714283" y="1424" font-size="13" fill="#5f6368">own currency</text>
+<rect x="618.2857142857142" y="1352" width="163.42857142857142" height="96" rx="8" fill="#ffffff" stroke="#dadce0" stroke-width="1" filter="url(#lift)"/>
+<svg x="632.2857142857142" y="1368" width="26" height="26" viewBox="0 0 24 24"><ellipse cx="12" cy="6.5" rx="7.5" ry="3" fill="#4285F4"/><path d="M4.5 6.5v5c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-5" fill="#669DF6"/><path d="M4.5 11.5v5c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3v-5" fill="#AECBFA"/></svg>
+<text x="670.2857142857142" y="1385" font-size="15" font-weight="700" fill="#202124">3 · FX rates</text>
+<text x="670.2857142857142" y="1406" font-size="13" fill="#5f6368">primary, then</text>
+<text x="670.2857142857142" y="1424" font-size="13" fill="#5f6368">cross-check</text>
+<rect x="813.7142857142857" y="1352" width="163.42857142857142" height="96" rx="8" fill="#ffffff" stroke="#dadce0" stroke-width="1" filter="url(#lift)"/>
+<svg x="827.7142857142857" y="1368" width="26" height="26" viewBox="0 0 24 24"><path d="M3 19l5.5-6 4 3.5L21 6.5" fill="none" stroke="#4285F4" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 6.5h5v5" fill="none" stroke="#34A853" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+<text x="865.7142857142857" y="1385" font-size="15" font-weight="700" fill="#202124">4 · Cluster</text>
+<text x="865.7142857142857" y="1406" font-size="13" fill="#5f6368">same prices</text>
+<text x="865.7142857142857" y="1424" font-size="13" fill="#5f6368">merge to one row</text>
+<rect x="1009.1428571428571" y="1352" width="163.42857142857142" height="96" rx="8" fill="#ffffff" stroke="#dadce0" stroke-width="1" filter="url(#lift)"/>
+<svg x="1023.1428571428571" y="1368" width="26" height="26" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9h-9z" fill="#4285F4"/><path d="M14 1.5a8.5 8.5 0 0 1 8.5 8.5H14z" fill="#34A853"/></svg>
+<text x="1061.142857142857" y="1385" font-size="15" font-weight="700" fill="#202124">5 · USD, gap</text>
+<text x="1061.142857142857" y="1406" font-size="13" fill="#5f6368">converted, gap</text>
+<text x="1061.142857142857" y="1424" font-size="13" fill="#5f6368">versus the US</text>
+<rect x="1204.5714285714284" y="1352" width="163.42857142857142" height="96" rx="8" fill="#ffffff" stroke="#dadce0" stroke-width="1" filter="url(#lift)"/>
+<svg x="1218.5714285714284" y="1368" width="26" height="26" viewBox="0 0 24 24"><circle cx="5" cy="6" r="1.8" fill="#4285F4"/><circle cx="5" cy="12" r="1.8" fill="#34A853"/><circle cx="5" cy="18" r="1.8" fill="#FBBC04"/><path d="M9 6h11M9 12h11M9 18h7" stroke="#669DF6" stroke-width="2.4" stroke-linecap="round"/></svg>
+<text x="1256.5714285714284" y="1385" font-size="15" font-weight="700" fill="#202124">6 · Row</text>
+<text x="1256.5714285714284" y="1406" font-size="13" fill="#5f6368">one spreadsheet</text>
+<text x="1256.5714285714284" y="1424" font-size="13" fill="#5f6368">row per site</text>
+<path d="M197.42857142857142,1400 L225.42857142857142,1400" fill="none" stroke="#80868b" stroke-width="1.6" marker-end="url(#ah)"/>
+<path d="M392.85714285714283,1400 L420.85714285714283,1400" fill="none" stroke="#80868b" stroke-width="1.6" marker-end="url(#ah)"/>
+<path d="M588.2857142857142,1400 L616.2857142857142,1400" fill="none" stroke="#80868b" stroke-width="1.6" marker-end="url(#ah)"/>
+<path d="M783.7142857142857,1400 L811.7142857142857,1400" fill="none" stroke="#80868b" stroke-width="1.6" marker-end="url(#ah)"/>
+<path d="M979.1428571428571,1400 L1007.1428571428571,1400" fill="none" stroke="#80868b" stroke-width="1.6" marker-end="url(#ah)"/>
+<path d="M1174.5714285714284,1400 L1202.5714285714284,1400" fill="none" stroke="#80868b" stroke-width="1.6" marker-end="url(#ah)"/>
+<path d="M198,160 L266,160" fill="none" stroke="#80868b" stroke-width="1.6" marker-end="url(#ah)"/>
+<path d="M336,218 L336,268" fill="none" stroke="#80868b" stroke-width="1.6" marker-end="url(#ah)"/>
+<path d="M336,348 L336,400" fill="none" stroke="#80868b" stroke-width="1.6" marker-end="url(#ah)"/>
+<path d="M536,169 L565,169 L565,449 L536,449" fill="none" stroke="#80868b" stroke-width="1.6" marker-end="url(#ah)"/>
+<path d="M536,480 L625,480 L625,169 L665,169" fill="none" stroke="#80868b" stroke-width="1.6" marker-end="url(#ah)"/>
+<path d="M536,480 L625,480 L625,287 L665,287" fill="none" stroke="#80868b" stroke-width="1.6" marker-end="url(#ah)"/>
+<path d="M536,480 L625,480 L625,405 L665,405" fill="none" stroke="#80868b" stroke-width="1.6" marker-end="url(#ah)"/>
+<path d="M536,480 L625,480 L625,523 L665,523" fill="none" stroke="#80868b" stroke-width="1.6" marker-end="url(#ah)"/>
+<path d="M935,169 L1045,169" fill="none" stroke="#80868b" stroke-width="1.6" marker-end="url(#ah)"/>
+<path d="M935,287 L1045,287" fill="none" stroke="#80868b" stroke-width="1.6" marker-end="url(#ah)"/>
+<path d="M935,405 L1045,405" fill="none" stroke="#80868b" stroke-width="1.6" marker-end="url(#ah)"/>
+<path d="M935,523 L1045,523" fill="none" stroke="#80868b" stroke-width="1.6" marker-end="url(#ah)"/>
+<path d="M800,588 L800,700" fill="none" stroke="#80868b" stroke-width="1.6" marker-end="url(#ah)"/>
+<path d="M590,740 L665,740" fill="none" stroke="#80868b" stroke-width="1.6" marker-end="url(#ah)"/>
+<path d="M590,836 L634,836 L634,770 L665,770" fill="none" stroke="#80868b" stroke-width="1.6" stroke-dasharray="6 4" marker-end="url(#ah)"/>
+<path d="M935,749 L1030,749" fill="none" stroke="#80868b" stroke-width="1.6" marker-end="url(#ah)"/>
+<text x="230" y="151" font-size="12.5" fill="#5f6368" text-anchor="middle" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">trip link</text>
+<text x="342" y="247" font-size="12.5" fill="#5f6368" text-anchor="start" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">no link given</text>
+<text x="342" y="380" font-size="12.5" fill="#5f6368" text-anchor="start" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">preview</text>
+<text transform="translate(569 300) rotate(-90)" font-size="12.5" fill="#5f6368" text-anchor="middle" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">one-shot</text>
+<text transform="translate(621 300) rotate(-90)" font-size="12.5" fill="#5f6368" text-anchor="middle" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">picked by the link</text>
+<text x="990" y="163" font-size="12.5" fill="#5f6368" text-anchor="middle" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">GET</text>
+<text x="990" y="281" font-size="12.5" fill="#5f6368" text-anchor="middle" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">GET</text>
+<text x="990" y="399" font-size="12.5" fill="#5f6368" text-anchor="middle" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">GET</text>
+<text x="990" y="517" font-size="12.5" fill="#5f6368" text-anchor="middle" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">POST</text>
+<text x="806" y="616" font-size="12.5" fill="#5f6368" text-anchor="start" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">quotes, per site</text>
+<text x="625" y="734" font-size="12.5" fill="#5f6368" text-anchor="middle" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">USD rates</text>
+<text transform="translate(620 826) rotate(-90)" font-size="12.5" fill="#5f6368" text-anchor="middle" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">cross-check</text>
+<text x="990" y="744" font-size="12.5" fill="#5f6368" text-anchor="middle" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" paint-order="stroke">writes</text>
+</svg>
