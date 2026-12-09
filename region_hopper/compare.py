@@ -70,6 +70,9 @@ def _cluster(quotes: list[LocalQuote], source_locale: str, order: dict[str, int]
 
 
 def _signature(items: list[LocalQuote]) -> tuple:
+    # A site with any unpriced departure is never merged: "same published prices" needs prices.
+    if any(quote.status != "ok" for quote in items):
+        return ("unpriced", items[0].locale)
     return tuple(
         (
             quote.start_date,
