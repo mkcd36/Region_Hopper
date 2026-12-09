@@ -21,9 +21,9 @@ export default {
     { x: 260, y: 60, w: 340, h: 528, title: "Region Hopper CLI", sub: "runs locally, Python 3.11+" },
     { x: 650, y: 60, w: 300, h: 528, title: "Operator adapters", sub: "one module each, region_hopper/adapters" },
     { x: 1030, y: 60, w: 350, h: 528, title: "Operator websites", sub: "public pages, read only" },
-    { x: 20, y: 640, w: 580, h: 352, title: "Outputs", sub: "written to --out, default region-hopper-out/" },
+    { x: 260, y: 640, w: 340, h: 250, title: "Exchange rates", sub: "free public APIs, no key" },
     { x: 650, y: 640, w: 300, h: 190, title: "Compare step", sub: "compare.py" },
-    { x: 1030, y: 640, w: 350, h: 250, title: "Exchange rates", sub: "free public APIs, no key" },
+    { x: 1030, y: 640, w: 350, h: 616, title: "Outputs", sub: "written to --out, default region-hopper-out/" },
   ],
   cards: [
     // Caller and hard rules
@@ -34,14 +34,14 @@ export default {
 
     // CLI panel
     { id: "cli", x: 266, y: 120, w: 270, h: 98, icon: "code", name: "Command line", lines: ["URL plus --date, --from,", "--to, --limit, --json,", "--out; no URL: it asks"], tech: ["python"] },
-    { id: "prompt", x: 266, y: 268, w: 270, h: 80, icon: "list", name: "Interactive prompt", lines: ["menu of departures;", "number, date or range"] },
-    { id: "registry", x: 266, y: 400, w: 270, h: 98, icon: "plug", name: "Adapter registry", lines: ["matches the link to", "one adapter; unknown", "operators are refused"] },
+    { id: "prompt", x: 266, y: 268, w: 270, h: 80, icon: "list", name: "Interactive prompt", lines: ["menu of departures;", "number, date or range"], tech: ["python"] },
+    { id: "registry", x: 266, y: 400, w: 270, h: 98, icon: "plug", name: "Adapter registry", lines: ["matches the link to", "one adapter; unknown", "operators are refused"], tech: ["python"] },
 
     // Adapters
-    { id: "intrepid", x: 665, y: ROWS[0], w: 270, h: 98, icon: "service", name: "Intrepid", lines: ["14 regional sites, each", "asked in its own currency;", "deposit from page payload"] },
-    { id: "exodus", x: 665, y: ROWS[1], w: 270, h: 98, icon: "service", name: "Exodus", lines: ["6 sites; reads each", "trip page only;", "redirects stay on Exodus"] },
-    { id: "ttc", x: 665, y: ROWS[2], w: 270, h: 98, icon: "service", name: "Contiki / Trafalgar", lines: ["ttc.py, one module, 8", "sites; base room price,", "currency from JSON-LD"] },
-    { id: "rcl", x: 665, y: ROWS[3], w: 270, h: 98, icon: "service", name: "Royal Caribbean", lines: ["4 markets: us, uk, au, sg;", "one stateroom class a run;", "per person, taxes in"] },
+    { id: "intrepid", x: 665, y: ROWS[0], w: 270, h: 98, icon: "service", name: "Intrepid", lines: ["14 regional sites, each", "asked in its own currency;", "deposit from page payload"], tech: ["python"] },
+    { id: "exodus", x: 665, y: ROWS[1], w: 270, h: 98, icon: "service", name: "Exodus", lines: ["6 sites; reads each", "trip page only;", "redirects stay on Exodus"], tech: ["python"] },
+    { id: "ttc", x: 665, y: ROWS[2], w: 270, h: 98, icon: "service", name: "Contiki / Trafalgar", lines: ["ttc.py, one module, 8", "sites; base room price,", "currency from JSON-LD"], tech: ["python"] },
+    { id: "rcl", x: 665, y: ROWS[3], w: 270, h: 98, icon: "service", name: "Royal Caribbean", lines: ["4 markets: us, uk, au, sg;", "one stateroom class a run;", "per person, taxes in"], tech: ["python"] },
 
     // Operators
     { id: "o1", x: 1045, y: ROWS[0], w: 320, h: 98, icon: "globe", name: "Intrepid Travel", lines: ["GET departures API per site;", "currency_code selects", "the price; trip page for deposit"] },
@@ -53,16 +53,16 @@ export default {
     { id: "compare", x: 665, y: 700, w: 270, h: 98, icon: "chart", name: "Cluster, USD, gap", lines: ["merges sites with the same", "published prices; USD and", "gap versus the US"], tech: ["python"] },
 
     // Exchange rates
-    { id: "fx1", x: 1045, y: 700, w: 320, h: 80, icon: "coins", name: "open.er-api.com", lines: ["primary, USD base"] },
-    { id: "fx2", x: 1045, y: 796, w: 320, h: 80, icon: "coins", name: "Frankfurter", lines: ["ECB cross-check; warns", "if a rate is over 1% apart"] },
+    { id: "fx1", x: 270, y: 700, w: 320, h: 80, icon: "coins", name: "open.er-api.com", lines: ["primary, USD base"] },
+    { id: "fx2", x: 270, y: 796, w: 320, h: 80, icon: "coins", name: "Frankfurter", lines: ["ECB cross-check; warns", "if a rate is over 1% apart"] },
 
     // Outputs
-    { id: "md", x: 32, y: 700, w: 270, h: 80, icon: "list", name: "report.md", lines: ["verdict lines, then", "the table"], tech: ["markdown"] },
-    { id: "csv", x: 318, y: 700, w: 270, h: 80, icon: "list", name: "report.csv", lines: ["one row per site,", "machine contract"] },
-    { id: "json", x: 32, y: 798, w: 270, h: 80, icon: "code", name: "result.json", lines: ["verdicts, rows with links,", "fx, markdown"], tech: ["json"] },
-    { id: "xlsx", x: 318, y: 798, w: 270, h: 80, icon: "pie", name: "report-*.xlsx", lines: ["timestamped, new each run;", "one row per site"] },
-    { id: "raw", x: 32, y: 896, w: 270, h: 80, icon: "bucket", name: "raw/", lines: ["API bodies, page data,", "fx samples, unmodified"] },
-    { id: "stdout", x: 318, y: 896, w: 270, h: 80, icon: "browser", name: "Screen", lines: ["short summary, or the", "JSON with --json"] },
+    { id: "md", x: 1045, y: 700, w: 320, h: 80, icon: "list", name: "report.md", lines: ["verdict lines, then", "the table"], tech: ["markdown"] },
+    { id: "csv", x: 1045, y: 792, w: 320, h: 80, icon: "list", name: "report.csv", lines: ["one row per site,", "machine contract"] },
+    { id: "json", x: 1045, y: 884, w: 320, h: 80, icon: "code", name: "result.json", lines: ["verdicts, rows with links,", "fx, markdown"], tech: ["json"] },
+    { id: "xlsx", x: 1045, y: 976, w: 320, h: 80, icon: "pie", name: "report-*.xlsx", lines: ["timestamped, new each run;", "one row per site"] },
+    { id: "raw", x: 1045, y: 1068, w: 320, h: 80, icon: "bucket", name: "raw/", lines: ["API bodies, page data,", "fx samples, unmodified"] },
+    { id: "stdout", x: 1045, y: 1160, w: 320, h: 80, icon: "browser", name: "Screen", lines: ["short summary, or the", "JSON with --json"] },
   ],
 
   edges: [
@@ -99,22 +99,22 @@ export default {
       labelAt: [806, 616],
     },
     // Exchange rates to the comparison.
-    { from: "fx1", to: "compare", label: "USD rates", labelAt: [990, 734], labelAnchor: "middle" },
+    { from: "fx1", to: "compare", label: "USD rates", labelAt: [625, 734], labelAnchor: "middle" },
     {
-      points: (c) => [[c.fx2.l, c.fx2.cy], [992, c.fx2.cy], [992, 770], [c.compare.r, 770]],
+      points: (c) => [[c.fx2.r, c.fx2.cy], [634, c.fx2.cy], [634, 770], [c.compare.l, 770]],
       dashed: true,
       label: "cross-check",
-      labelAt: [988, 830],
+      labelAt: [620, 826],
       labelAnchor: "middle",
       labelRotate: -90,
     },
     // Comparison to the outputs panel.
-    { points: (c) => [[c.compare.l, c.compare.cy], [600, c.compare.cy]], label: "writes", labelAt: [625, 744], labelAnchor: "middle" },
+    { points: (c) => [[c.compare.r, c.compare.cy], [1030, c.compare.cy]], label: "writes", labelAt: [990, 744], labelAnchor: "middle" },
   ],
 
   pipeline: {
     x: 20,
-    y: 1030,
+    y: 1290,
     w: 1360,
     title: "From a trip link to a spreadsheet row",
     sub: "the same steps for every operator",
